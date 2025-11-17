@@ -1,0 +1,2591 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food-back Hub | College Mess Portal</title>
+    <!-- Tailwind CSS for rapid, responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- HTML5-QRCode Library -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f3f4f6;
+            padding-bottom: 80px;
+            /* Space for bottom nav on mobile */
+        }
+
+        @media (min-width: 768px) {
+            body {
+                padding-bottom: 0;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .card-hover {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Star Rating Animation */
+        .star-rating input {
+            display: none;
+        }
+
+        .star-rating label {
+            color: #d1d5db;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .star-rating input:checked~label,
+        .star-rating label:hover,
+        .star-rating label:hover~label {
+            color: #fbbf24;
+        }
+
+        .star-rating {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .animate-slide-in {
+            animation: slideIn 0.4s ease-out forwards;
+        }
+
+        @keyframes pulse-border {
+            0% {
+                box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(37, 211, 102, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(37, 211, 102, 0);
+            }
+        }
+
+        .scanning-active {
+            animation: pulse-border 2s infinite;
+        }
+
+        .hidden-section {
+            display: none !important;
+        }
+
+        /* Success Animation */
+        .checkmark-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: block;
+            stroke-width: 2;
+            stroke: #fff;
+            stroke-miterlimit: 10;
+            margin: 0 auto 20px;
+            box-shadow: inset 0px 0px 0px #7ac142;
+            animation: fill .4s ease-in-out .4s forwards, scale .3s ease-in-out .9s both;
+        }
+
+        .checkmark-circle-icon {
+            color: #22c55e;
+            font-size: 80px;
+            animation: scaleUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes scaleUp {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Login Specific Styles */
+        .login-bg {
+            background-image: url('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Floating Food Animation */
+        @keyframes float {
+            0% {
+                transform: translateY(0px) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-10px) rotate(5deg);
+            }
+
+            100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+        }
+
+        .floating-icon {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Reaction Button Animation */
+        .reaction-btn {
+            transition: transform 0.1s, color 0.2s;
+        }
+
+        .reaction-btn:active {
+            transform: scale(1.3);
+        }
+
+        .reaction-btn.active-like {
+            color: #22c55e;
+            animation: bounce 0.3s;
+        }
+
+        .reaction-btn.active-dislike {
+            color: #ef4444;
+            animation: shake 0.3s;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.3);
+            }
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-3px);
+            }
+
+            75% {
+                transform: translateX(3px);
+            }
+        }
+    </style>
+</head>
+
+<body class="text-gray-800 h-screen flex flex-col">
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="fixed inset-0 z-50 bg-gray-100 flex items-center justify-center p-4 login-bg">
+        <div class="absolute inset-0 bg-black bg-opacity-40"></div> <!-- Overlay -->
+
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl flex overflow-hidden relative z-10 animate-slide-in">
+            <!-- Left Side: Branding (Hidden on mobile) -->
+            <div class="hidden md:flex w-1/2 bg-orange-600 text-white p-10 flex-col justify-between relative overflow-hidden">
+                <div class="z-10">
+                    <div class="mb-6 text-5xl text-orange-200"><i class="fa-solid fa-utensils"></i></div>
+                    <h1 class="text-3xl font-bold mb-2">Food-back Hub</h1>
+                    <p class="text-orange-100">Bridging the gap between students and the mess.</p>
+                </div>
+                <div class="z-10 space-y-3">
+                    <div class="flex items-center"><i class="fa-solid fa-check-circle mr-3 text-orange-300"></i><span>Check Daily Menus</span></div>
+                    <div class="flex items-center"><i class="fa-solid fa-check-circle mr-3 text-orange-300"></i><span>Rate Food Quality</span></div>
+                    <div class="flex items-center"><i class="fa-solid fa-check-circle mr-3 text-orange-300"></i><span>Track Complaints</span></div>
+                </div>
+                <!-- Decorative circles -->
+                <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-orange-500 rounded-full opacity-50"></div>
+                <div class="absolute top-10 -right-10 w-20 h-20 bg-orange-400 rounded-full opacity-50"></div>
+            </div>
+
+            <!-- Right Side: Forms -->
+            <div class="w-full md:w-1/2 p-8 md:p-12 bg-white flex flex-col justify-center">
+                <div class="mb-8 text-center md:text-left">
+                    <h2 class="text-2xl font-bold text-gray-800">Welcome Back</h2>
+                    <p class="text-gray-500 text-sm">Please login to your account</p>
+                </div>
+
+                <!-- Tabs -->
+                <div class="flex justify-center mb-8 bg-gray-100 p-1 rounded-lg">
+                    <button onclick="toggleLoginTab('student')" id="tab-student" class="flex-1 py-2.5 rounded-md text-sm font-medium bg-white shadow text-orange-600 transition-all">Student</button>
+                    <button onclick="toggleLoginTab('admin')" id="tab-admin" class="flex-1 py-2.5 rounded-md text-sm font-medium text-gray-500 hover:text-gray-700 transition-all">Admin</button>
+                </div>
+
+                <!-- Login Error Message -->
+                <div id="login-error" class="hidden mb-4 p-3 bg-red-100 border border-red-200 text-red-700 text-xs rounded-lg flex items-center">
+                    <i class="fa-solid fa-circle-exclamation mr-2"></i>
+                    <span id="login-error-msg">Invalid credentials</span>
+                </div>
+
+                <!-- Student Form -->
+                <form id="login-form-student" onsubmit="handleLogin(event, 'student')" class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Roll Number</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa-regular fa-user text-gray-400"></i>
+                            </div>
+                            <input type="text" id="student-id" class="w-full pl-10 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition" placeholder="21BCS101" required>
+                        </div>
+                        <p class="text-[10px] text-gray-400 mt-1">Demo: Try <b>B25CS027</b></p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa-solid fa-lock text-gray-400"></i>
+                            </div>
+                            <input type="password" id="student-pass" class="w-full pl-10 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition" placeholder="••••••••" required>
+                        </div>
+                        <p class="text-[10px] text-gray-400 mt-1">Demo: Try <b>Ram11</b></p>
+                    </div>
+                    <button type="submit" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 rounded-lg transition shadow-lg shadow-orange-200">Login as Student</button>
+                </form>
+
+                <!-- Admin Form (Hidden) -->
+                <form id="login-form-admin" onsubmit="handleLogin(event, 'admin')" class="space-y-5 hidden-section">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Admin ID</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa-solid fa-shield-halved text-gray-400"></i>
+                            </div>
+                            <input type="text" id="admin-id" class="w-full pl-10 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-gray-500 transition" placeholder="admin@college.edu" required>
+                        </div>
+                        <p class="text-[10px] text-gray-400 mt-1">Demo: Try <b>admin@college.edu</b></p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Secret Key</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa-solid fa-key text-gray-400"></i>
+                            </div>
+                            <input type="password" id="admin-pass" class="w-full pl-10 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-gray-500 transition" placeholder="••••••••" required>
+                        </div>
+                        <p class="text-[10px] text-gray-400 mt-1">Demo: Try <b>admin123</b></p>
+                    </div>
+                    <button type="submit" class="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 rounded-lg transition shadow-lg shadow-gray-200">Access Dashboard</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD CONTENT (Hidden until login) -->
+    <div id="app-interface" class="hidden-section flex-col h-full">
+
+        <!-- Notification Modal -->
+        <div id="notificationModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm">
+            <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 p-6 animate-slide-in">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="flex items-center text-orange-600">
+                        <i class="fa-solid fa-bell fa-shake text-xl mr-2"></i>
+                        <h3 class="font-bold text-lg">Daily Update</h3>
+                    </div>
+                    <button onclick="toggleModal('notificationModal')" class="text-gray-400 hover:text-gray-600">
+                        <i class="fa-solid fa-times text-xl"></i>
+                    </button>
+                </div>
+                <div class="mb-4">
+                    <p class="font-semibold text-gray-800 mb-1">Today's Special: Paneer Butter Masala!</p>
+                    <p class="text-sm text-gray-600">Don't forget to rate your lunch. Mess closes at 2:30 PM.</p>
+                </div>
+                <div class="bg-green-50 p-3 rounded-lg border border-green-100 flex items-center">
+                    <div class="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></div>
+                    <span class="text-sm text-green-700 font-medium">Lunch is currently being served</span>
+                </div>
+                <button onclick="toggleModal('notificationModal')" class="mt-5 w-full bg-orange-600 hover:bg-orange-700 text-white font-medium py-2 rounded-lg transition">Got it!</button>
+            </div>
+        </div>
+
+        <!-- QR Scanner Modal -->
+        <div id="qrModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black bg-opacity-80 backdrop-blur-sm">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full mx-4 p-0 overflow-hidden animate-slide-in relative min-h-[400px] flex flex-col">
+
+                <!-- View 1: Scanner Interface -->
+                <div id="qr-scanner-view" class="flex flex-col h-full">
+                    <div class="bg-gray-900 p-4 flex justify-between items-center text-white">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-qrcode text-orange-500"></i>
+                            <h3 class="font-bold">Scan for Attendance</h3>
+                        </div>
+                        <button onclick="toggleModal('qrModal'); stopScanner()" class="text-gray-400 hover:text-white">
+                            <i class="fa-solid fa-xmark text-xl"></i>
+                        </button>
+                    </div>
+
+                    <div class="p-4 bg-black relative flex-grow flex flex-col justify-center">
+                        <!-- Scanner Container -->
+                        <div id="reader" class="w-full h-64 bg-gray-800 rounded-lg overflow-hidden border-2 border-gray-700 relative">
+                            <div class="absolute inset-0 flex items-center justify-center text-gray-500 text-xs z-0">
+                                Initializing Camera...
+                            </div>
+                        </div>
+                        <!-- Scanning overlay line -->
+                        <div class="absolute top-1/2 left-4 right-4 h-0.5 bg-red-500 shadow-[0_0_10px_rgba(255,0,0,0.8)] z-10 animate-pulse pointer-events-none"></div>
+                    </div>
+
+                    <div class="p-5 bg-white">
+                        <p class="text-xs text-gray-500 text-center mb-4">Align the QR code within the frame to mark your daily attendance.</p>
+
+                        <!-- Dev Tool: Simulation Button -->
+                        <button onclick="handleScanSuccess('SIMULATED-QR-CODE')" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs font-medium py-3 rounded-lg border border-gray-200 transition mb-2">
+                            <i class="fa-solid fa-wand-magic-sparkles mr-2"></i> Simulate Successful Scan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- View 2: Success Message (Hidden by default) -->
+                <div id="qr-success-view" class="hidden absolute inset-0 bg-white flex flex-col items-center justify-center p-8 text-center z-20">
+                    <div class="mb-6">
+                        <i class="fa-solid fa-circle-check checkmark-circle-icon"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Approved!</h2>
+                    <p class="text-lg text-orange-600 font-medium mb-8">Have your delicious food 🍛</p>
+
+                    <div class="mt-auto pt-8 border-t border-gray-100 w-full">
+                        <p class="text-gray-400 font-medium text-sm">Thank you</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ADMIN EDIT MENU MODAL -->
+        <div id="editMenuModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full mx-4 p-6 animate-slide-in relative">
+                <button onclick="toggleModal('editMenuModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                    <i class="fa-solid fa-times text-xl"></i>
+                </button>
+
+                <h2 class="text-xl font-bold text-gray-800 mb-1">Edit Menu</h2>
+                <p class="text-xs text-gray-500 mb-6">Update the menu for <span id="edit-menu-day" class="font-bold text-orange-600">Monday</span></p>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-yellow-600 uppercase tracking-wide mb-1">Breakfast</label>
+                        <textarea id="edit-bf-input" class="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-yellow-400 focus:outline-none" rows="2" placeholder="Comma separated items"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-orange-600 uppercase tracking-wide mb-1">Lunch</label>
+                        <textarea id="edit-lunch-input" class="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-orange-400 focus:outline-none" rows="2" placeholder="Comma separated items"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-indigo-600 uppercase tracking-wide mb-1">Dinner</label>
+                        <textarea id="edit-dinner-input" class="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none" rows="2" placeholder="Comma separated items"></textarea>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 mt-6">
+                    <button onclick="toggleModal('editMenuModal')" class="px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg transition">Cancel</button>
+                    <button onclick="saveMenuChanges()" class="px-4 py-2 text-sm font-medium text-white bg-gray-800 hover:bg-gray-900 rounded-lg transition shadow-lg">Save Menu</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADMIN RESOLVE COMPLAINT MODAL -->
+        <div id="resolveModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 p-6 animate-slide-in relative">
+                <button onclick="toggleModal('resolveModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                    <i class="fa-solid fa-times text-xl"></i>
+                </button>
+
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mr-3">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-800">Resolve Ticket</h2>
+                        <p id="resolve-id-display" class="text-xs text-gray-500 font-mono">#ID</p>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 p-3 rounded-lg border border-gray-100 mb-4">
+                    <p class="text-xs text-gray-500 uppercase font-bold mb-1">Student Complaint</p>
+                    <p id="resolve-desc-display" class="text-sm text-gray-700 italic">"..."</p>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Official Response</label>
+                        <textarea id="resolve-response-input" class="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" rows="4" placeholder="Write a polite and constructive reply..."></textarea>
+                    </div>
+                </div>
+
+                <button onclick="submitResolution()" class="mt-6 w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 rounded-lg transition shadow-lg shadow-blue-200">Mark as Resolved</button>
+            </div>
+        </div>
+
+
+        <!-- User Profile Modal (Enhanced) -->
+        <div id="profileModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full mx-4 p-6 animate-slide-in relative">
+                <button onclick="toggleModal('profileModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 z-10">
+                    <i class="fa-solid fa-times text-xl"></i>
+                </button>
+
+                <!-- View Mode -->
+                <div id="profile-view-mode" class="flex flex-col items-center relative">
+                    <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-orange-100 to-orange-200 flex items-center justify-center text-orange-500 text-4xl mb-4 shadow-inner border-4 border-white overflow-hidden relative group">
+                        <img id="profile-img-display" src="" class="w-full h-full object-cover hidden">
+                        <i id="profile-icon-display" class="fa-regular fa-user"></i>
+                    </div>
+                    <h2 id="profile-name" class="text-xl font-bold text-gray-800 text-center">User Name</h2>
+                    <span id="profile-role" class="px-3 py-1 bg-orange-100 text-orange-600 text-xs font-bold uppercase rounded-full mt-2 tracking-wide">Student</span>
+
+                    <div class="w-full mt-6 space-y-3">
+                        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-xl border border-gray-100">
+                            <span class="text-xs font-medium text-gray-500 uppercase tracking-wider">ID / Roll No</span>
+                            <span id="profile-id" class="text-sm font-bold text-gray-800 font-mono">--</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-xl border border-gray-100">
+                            <span class="text-xs font-medium text-gray-500 uppercase tracking-wider">Mess Type</span>
+                            <span id="profile-mess-type" class="text-sm font-bold text-gray-800">Non-Veg</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-xl border border-gray-100">
+                            <span class="text-xs font-medium text-gray-500 uppercase tracking-wider">Attendance</span>
+                            <span class="text-sm font-bold text-green-600">92%</span>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3 w-full mt-6">
+                        <button onclick="toggleEditMode()" class="flex-1 border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 font-semibold py-2 rounded-xl transition text-sm">
+                            <i class="fa-solid fa-pen-to-square mr-2"></i> Edit Profile
+                        </button>
+                        <button onclick="changePassword()" class="flex-1 border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 font-semibold py-2 rounded-xl transition text-sm">
+                            <i class="fa-solid fa-key mr-2"></i> Password
+                        </button>
+                    </div>
+
+                    <button onclick="handleLogout()" class="mt-3 w-full border border-red-100 bg-red-50 text-red-500 hover:bg-red-100 font-semibold py-3 rounded-xl transition flex items-center justify-center">
+                        <i class="fa-solid fa-right-from-bracket mr-2"></i> Log Out
+                    </button>
+                </div>
+
+                <!-- Edit Mode (Hidden by default) -->
+                <div id="profile-edit-mode" class="hidden flex-col items-center">
+                    <h3 class="text-lg font-bold text-gray-800 mb-6">Edit Profile</h3>
+
+                    <div class="w-24 h-24 rounded-full bg-gray-100 flex items-center justify-center mb-6 relative group cursor-pointer" onclick="document.getElementById('upload-photo').click()">
+                        <img id="edit-img-preview" src="" class="w-full h-full object-cover rounded-full hidden">
+                        <i id="edit-icon-preview" class="fa-regular fa-user text-gray-400 text-3xl"></i>
+                        <div class="absolute inset-0 bg-black bg-opacity-40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <i class="fa-solid fa-camera text-white"></i>
+                        </div>
+                        <input type="file" id="upload-photo" class="hidden" accept="image/*" onchange="previewImage(this)">
+                    </div>
+
+                    <div class="w-full space-y-4">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1 uppercase">Display Name</label>
+                            <input type="text" id="edit-name" class="w-full p-3 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" placeholder="Enter Name">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1 uppercase">Mess Preference</label>
+                            <select id="edit-mess-type" class="w-full p-3 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none bg-white">
+                                <option value="Veg">Veg</option>
+                                <option value="Non-Veg">Non-Veg</option>
+                                <option value="Special">Special</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3 w-full mt-8">
+                        <button onclick="toggleEditMode()" class="flex-1 bg-gray-100 text-gray-600 font-semibold py-3 rounded-xl hover:bg-gray-200 transition">Cancel</button>
+                        <button onclick="saveProfileChanges()" class="flex-1 bg-orange-600 text-white font-semibold py-3 rounded-xl hover:bg-orange-700 transition shadow-lg shadow-orange-200">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LOGOUT CONFIRMATION MODAL (NEW) -->
+        <div id="logoutModal" class="fixed inset-0 z-[60] hidden flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm">
+            <div class="bg-white rounded-xl shadow-2xl max-w-xs w-full mx-4 p-6 animate-slide-in text-center">
+                <div class="w-12 h-12 rounded-full bg-red-100 text-red-500 flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-right-from-bracket text-xl"></i>
+                </div>
+                <h3 class="text-lg font-bold text-gray-800 mb-2">Log Out?</h3>
+                <p class="text-sm text-gray-500 mb-6">Are you sure you want to end your session?</p>
+                <div class="flex gap-3">
+                    <button onclick="toggleModal('logoutModal')" class="flex-1 py-2.5 rounded-lg text-gray-600 bg-gray-100 hover:bg-gray-200 font-medium text-sm transition">Cancel</button>
+                    <button onclick="confirmLogout()" class="flex-1 py-2.5 rounded-lg text-white bg-red-600 hover:bg-red-700 font-medium text-sm shadow-lg shadow-red-200 transition">Log Out</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="fixed bottom-5 right-5 transform translate-y-20 opacity-0 transition-all duration-300 z-50 bg-gray-800 text-white px-6 py-3 rounded-lg shadow-lg flex items-center">
+            <i class="fa-solid fa-check-circle text-green-400 mr-3"></i>
+            <span id="toastMsg">Action Successful</span>
+        </div>
+
+        <!-- Navbar -->
+        <nav class="sticky top-0 z-40 bg-white shadow-sm border-b border-gray-100">
+            <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <div class="bg-orange-600 text-white p-2 rounded-lg">
+                        <i class="fa-solid fa-utensils"></i>
+                    </div>
+                    <span class="font-bold text-xl tracking-tight text-gray-800">Food-back<span class="text-orange-600">Hub</span></span>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-4">
+                    <!-- Menu Links -->
+                    <div class="flex space-x-6 text-sm font-medium text-gray-600 mr-4">
+                        <button onclick="scrollToSection('menu-section')" class="hover:text-orange-600 transition">Menu</button>
+                        <button onclick="scrollToSection('feedback-section')" id="nav-feedback" class="hover:text-orange-600 transition">Feedback</button>
+                        <button onclick="toggleModal('notificationModal')" class="relative hover:text-orange-600 transition">
+                            <i class="fa-regular fa-bell text-lg"></i>
+                            <span class="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                        </button>
+                    </div>
+
+                    <!-- User Profile -->
+                    <div class="flex items-center pl-4 border-l border-gray-200 space-x-3">
+                        <div class="text-right">
+                            <p id="user-name" class="text-sm font-bold text-gray-800">John Doe</p>
+                            <p id="user-role" class="text-xs text-gray-500">Student</p>
+                        </div>
+                        <button onclick="toggleModal('profileModal')" class="h-8 w-8 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 hover:bg-orange-200 transition overflow-hidden">
+                            <img id="nav-profile-img" src="" class="w-full h-full object-cover hidden">
+                            <i id="nav-profile-icon" class="fa-regular fa-user"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mobile User Profile (Small Screens) -->
+                <div class="flex md:hidden items-center gap-3">
+                    <button onclick="toggleModal('notificationModal')" class="relative text-gray-600 hover:text-orange-600 transition">
+                        <i class="fa-regular fa-bell text-xl"></i>
+                        <span class="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                    </button>
+                    <button onclick="toggleModal('profileModal')" class="h-8 w-8 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 overflow-hidden">
+                        <img id="mobile-profile-img" src="" class="w-full h-full object-cover hidden">
+                        <i id="mobile-profile-icon" class="fa-regular fa-user"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mobile Bottom Navigation (Fixed) -->
+        <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-40 flex justify-around items-center py-3 pb-safe shadow-lg">
+            <button onclick="scrollToSection('menu-section')" class="flex flex-col items-center text-gray-500 hover:text-orange-600 transition">
+                <i class="fa-solid fa-utensils text-lg mb-1"></i>
+                <span class="text-[10px] font-medium">Menu</span>
+            </button>
+            <button onclick="startScanner()" class="flex flex-col items-center text-white bg-orange-600 rounded-full w-12 h-12 justify-center -mt-6 shadow-lg border-4 border-gray-50">
+                <i class="fa-solid fa-qrcode text-lg"></i>
+            </button>
+            <button onclick="scrollToSection('feedback-section')" class="flex flex-col items-center text-gray-500 hover:text-orange-600 transition">
+                <i class="fa-regular fa-star text-lg mb-1"></i>
+                <span class="text-[10px] font-medium">Rate</span>
+            </button>
+        </div>
+
+        <!-- Main Content -->
+        <main class="container mx-auto px-4 py-6 pb-20 flex-grow">
+
+            <!-- MESS TIMER SECTION (Redesigned) -->
+            <section id="timer-section" class="mb-6">
+                <div id="mess-timer-box" class="bg-gray-900 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden group">
+                    <!-- Background Effects -->
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-orange-500 rounded-full blur-[80px] opacity-10 animate-pulse"></div>
+                    <div class="absolute bottom-0 left-0 w-64 h-64 bg-blue-500 rounded-full blur-[80px] opacity-10"></div>
+
+                    <div class="relative z-10 flex flex-row items-center justify-between">
+                        <!-- Left: Meal Info (Big Size) -->
+                        <div class="flex items-center gap-4">
+                            <div class="hidden sm:flex w-14 h-14 rounded-2xl bg-white/10 items-center justify-center backdrop-blur-sm border border-white/10 shadow-inner">
+                                <i id="timer-icon" class="fa-solid fa-utensils text-2xl text-orange-400"></i>
+                            </div>
+                            <div>
+                                <span id="timer-status" class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider block mb-0.5">Current Session</span>
+                                <h2 id="timer-meal-name" class="text-3xl sm:text-5xl font-black tracking-tight text-white leading-none">LOADING</h2>
+                            </div>
+                        </div>
+
+                        <!-- Right: Timer & Short Bar -->
+                        <div class="text-right">
+                            <div class="flex items-center justify-end gap-2 mb-1">
+                                <span class="text-[10px] text-gray-400 uppercase font-bold tracking-widest">Time Left</span>
+                            </div>
+                            <div id="timer-countdown" class="text-3xl sm:text-4xl font-mono font-bold text-white tracking-widest leading-none mb-3">00:00:00</div>
+
+                            <!-- Short Progress Bar -->
+                            <div class="w-32 sm:w-48 h-1.5 bg-gray-800 rounded-full overflow-hidden ml-auto border border-gray-700">
+                                <div id="timer-progress" class="h-full bg-gradient-to-r from-orange-400 to-red-500 w-0 transition-all duration-1000"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STATUS DASHBOARD GRID -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+
+                <!-- Availability Section (Left - 66%) -->
+                <section class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col justify-center relative overflow-hidden">
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-4">
+                        <div class="mb-4 md:mb-0">
+                            <h2 class="text-lg font-bold text-gray-800 mb-1">Current Status: <span class="text-green-600" id="status-text">Open</span></h2>
+                            <p class="text-sm text-gray-500">Mess Hall A • <span id="status-time-range">--:--</span></p>
+                        </div>
+                        <div class="flex items-center text-xs font-semibold text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
+                            <i class="fa-solid fa-rotate mr-2 animate-spin-slow"></i> Live Updates
+                        </div>
+                    </div>
+                    <div class="w-full">
+                        <div class="flex justify-between text-xs font-semibold text-gray-500 mb-2">
+                            <span>Food Availability</span>
+                            <span id="availability-text">High (85%)</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden shadow-inner">
+                            <div id="availability-bar" class="bg-gradient-to-r from-green-400 to-green-600 h-4 rounded-full" style="width: 85%"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- QR Scanner & Attendance (Right - 33%) -->
+                <section class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col items-center justify-center text-center relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-20 h-20 bg-blue-500 opacity-5 rounded-bl-full"></div>
+
+                    <!-- Live Status Dot -->
+                    <div id="attendance-live-indicator" class="hidden absolute top-4 left-4 flex items-center">
+                        <span class="relative flex h-3 w-3 mr-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+                        </span>
+                        <span class="text-xs font-bold text-green-600 uppercase tracking-wider">Serving Now</span>
+                    </div>
+
+                    <h3 class="text-sm font-bold text-gray-400 uppercase tracking-widest mb-4 mt-2">Attendance</h3>
+
+                    <div class="mb-4">
+                        <span id="attendance-count" class="text-4xl font-extrabold text-gray-800">01</span>
+                        <p class="text-xs text-gray-500 mt-1">Students Served Today</p>
+                    </div>
+
+                    <!-- Admin: Remaining Count (Hidden by default) -->
+                    <div id="admin-stats-container" class="hidden mb-4 w-full pt-3 border-t border-dashed border-gray-200">
+                        <span id="remaining-count" class="text-3xl font-bold text-orange-600">--</span>
+                        <p class="text-xs text-gray-500 mt-1">Students Remaining</p>
+                    </div>
+
+                    <!-- Daily Points Indicator -->
+                    <div class="mb-6 w-full flex flex-col items-center">
+                        <p id="dots-label" class="text-[10px] text-gray-400 uppercase tracking-widest mb-2">Your Daily Meals</p>
+                        <div class="flex space-x-3">
+                            <div id="point-1" class="w-4 h-4 rounded-full bg-gray-200 border border-gray-300 transition-all duration-500" title="Breakfast"></div>
+                            <div id="point-2" class="w-4 h-4 rounded-full bg-gray-200 border border-gray-300 transition-all duration-500" title="Lunch"></div>
+                            <div id="point-3" class="w-4 h-4 rounded-full bg-gray-200 border border-gray-300 transition-all duration-500" title="Dinner"></div>
+                        </div>
+                    </div>
+
+                    <button id="scan-qr-btn" onclick="startScanner()" class="w-full bg-gray-900 hover:bg-black text-white text-sm font-bold py-3 px-4 rounded-xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5 flex items-center justify-center group">
+                        <i class="fa-solid fa-qrcode mr-2 group-hover:scale-110 transition-transform"></i>
+                        Scan QR Code
+                    </button>
+                </section>
+            </div>
+
+            <!-- STUDENT VIEW -->
+            <div id="student-view" class="hidden-section">
+
+                <!-- Weekly Menu Section -->
+                <section id="menu-section" class="mb-10">
+
+                    <!-- SPECIAL BANNER INSERTED HERE -->
+                    <div id="special-banner-container"></div>
+
+                    <div class="flex flex-col md:flex-row justify-between items-end md:items-center mb-6 gap-4">
+                        <h2 class="text-2xl font-bold text-gray-800">Weekly Menu</h2>
+
+                        <div class="flex items-center gap-3 w-full md:w-auto justify-end">
+                            <select id="day-selector" onchange="renderMenu()" class="bg-white border border-gray-300 text-gray-700 text-sm rounded-lg focus:ring-orange-500 focus:border-orange-500 block p-2.5 flex-1 md:flex-none">
+                                <option value="Monday">Monday</option>
+                                <option value="Tuesday">Tuesday</option>
+                                <option value="Wednesday">Wednesday</option>
+                                <option value="Thursday">Thursday</option>
+                                <option value="Friday">Friday</option>
+                                <option value="Saturday">Saturday</option>
+                                <option value="Sunday">Sunday</option>
+                            </select>
+
+                            <!-- New Full Week Toggle Button -->
+                            <button id="view-week-btn" onclick="toggleFullWeekMenu()" class="text-orange-600 bg-orange-50 hover:bg-orange-100 border border-orange-200 font-medium rounded-lg text-sm px-4 py-2.5 text-center inline-flex items-center transition" title="View Whole Week Menu">
+                                <i class="fa-solid fa-calendar-week mr-1"></i> <span class="hidden sm:inline">Full Week</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Single Day Container -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="menu-container">
+                        <!-- Cards injected by JS -->
+                    </div>
+
+                    <!-- Full Week Container (Hidden by default) -->
+                    <div id="full-week-container" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 animate-slide-in">
+                        <!-- Week cards injected by JS -->
+                    </div>
+                </section>
+
+                <!-- BUY AND DINE SECTION (STUDENT) -->
+                <section id="buy-dine-section" class="mb-10 animate-slide-in">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                            <i class="fa-solid fa-bag-shopping text-orange-600 mr-3"></i> Buy & Dine
+                        </h2>
+                        <span class="text-xs font-semibold text-green-600 bg-green-50 px-3 py-1 rounded-full border border-green-100 animate-pulse">
+                            <i class="fa-solid fa-circle text-[6px] mr-1 align-middle"></i> Kitchen Open
+                        </span>
+                    </div>
+
+                    <!-- Dynamic Grid Container -->
+                    <div id="student-buy-dine-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                        <!-- Cards injected by JS -->
+                    </div>
+                </section>
+
+                <!-- Feedback & Complaint Grid -->
+                <div class="grid grid-cols-1 gap-8" id="feedback-section">
+
+                    <!-- Review/Feedback Form -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                            <i class="fa-regular fa-star text-orange-500 mr-2"></i> Rate Your Meal
+                        </h3>
+                        <form id="feedbackForm" onsubmit="handleFeedback(event)">
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Meal Type</label>
+                                <div class="flex space-x-4">
+                                    <label class="flex items-center cursor-pointer">
+                                        <input type="radio" name="meal" value="breakfast" class="mr-2 text-orange-600 focus:ring-orange-500" checked> Breakfast
+                                    </label>
+                                    <label class="flex items-center cursor-pointer">
+                                        <input type="radio" name="meal" value="lunch" class="mr-2 text-orange-600 focus:ring-orange-500"> Lunch
+                                    </label>
+                                    <label class="flex items-center cursor-pointer">
+                                        <input type="radio" name="meal" value="dinner" class="mr-2 text-orange-600 focus:ring-orange-500"> Dinner
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Rating</label>
+                                <div class="star-rating justify-start flex-row-reverse">
+                                    <input type="radio" id="star5" name="rating" value="5" /><label for="star5" title="5 stars"><i class="fa-solid fa-star"></i></label>
+                                    <input type="radio" id="star4" name="rating" value="4" /><label for="star4" title="4 stars"><i class="fa-solid fa-star"></i></label>
+                                    <input type="radio" id="star3" name="rating" value="3" /><label for="star3" title="3 stars"><i class="fa-solid fa-star"></i></label>
+                                    <input type="radio" id="star2" name="rating" value="2" /><label for="star2" title="2 stars"><i class="fa-solid fa-star"></i></label>
+                                    <input type="radio" id="star1" name="rating" value="1" /><label for="star1" title="1 star"><i class="fa-solid fa-star"></i></label>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Suggestion / Review</label>
+                                <textarea class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm" rows="4" placeholder="The dal was a bit salty today..." maxlength="1000"></textarea>
+                                <p class="text-xs text-gray-400 text-right mt-1">Max 1000 words</p>
+                            </div>
+
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Attach Photo (Optional)</label>
+                                <div class="flex items-center justify-center w-full">
+                                    <label class="flex flex-col w-full h-24 border-2 border-dashed border-gray-300 hover:bg-gray-50 hover:border-orange-300 rounded-lg cursor-pointer transition">
+                                        <div class="flex flex-col items-center justify-center pt-5">
+                                            <i class="fa-solid fa-camera text-gray-400 mb-1"></i>
+                                            <p class="text-xs text-gray-500">Click to upload</p>
+                                        </div>
+                                        <input type="file" class="hidden" />
+                                    </label>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full bg-gray-800 text-white font-medium py-2.5 rounded-lg hover:bg-gray-900 transition shadow-lg shadow-gray-300/50">Submit Review</button>
+                        </form>
+                    </div>
+
+                    <!-- Complaint Form -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                        <h3 class="text-xl font-bold text-red-600 mb-4 flex items-center">
+                            <i class="fa-solid fa-triangle-exclamation mr-2"></i> Raise Complaint
+                        </h3>
+                        <form id="complaintForm" onsubmit="handleComplaint(event)">
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Issue Category</label>
+                                <select class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+                                    <option>Hygiene / Cleanliness</option>
+                                    <option>Food Quality / Taste</option>
+                                    <option>Staff Behavior</option>
+                                    <option>Shortage of Food</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                            <div class="mb-6 relative">
+                                <label class="block text-sm font-medium text-gray-700 mb-2 flex justify-between">
+                                    <span>Describe Issue</span>
+                                </label>
+                                <textarea id="complaintText" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 text-sm transition-all" rows="6" placeholder="Describe exactly what went wrong..." required></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-red-50 text-red-600 border border-red-200 font-medium py-2.5 rounded-lg hover:bg-red-100 transition">Report Issue</button>
+                        </form>
+
+                        <!-- Status Tracker (Enhanced) -->
+                        <div class="mt-10 pt-8 border-t border-dashed border-gray-200">
+                            <div class="flex items-center justify-between mb-6">
+                                <h4 class="text-lg font-bold text-gray-800 flex items-center">
+                                    <i class="fa-solid fa-clock-rotate-left text-orange-500 mr-2"></i> Complaint History
+                                </h4>
+                                <div class="flex space-x-2 text-[10px] font-semibold uppercase tracking-wider">
+                                    <span class="flex items-center">
+                                        <div class="w-2 h-2 rounded-full bg-orange-400 mr-1"></div> Pending
+                                    </span>
+                                    <span class="flex items-center">
+                                        <div class="w-2 h-2 rounded-full bg-green-500 mr-1"></div> Resolved
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div id="student-tickets" class="relative pl-2 space-y-6">
+                                <!-- Timeline Line (Background) -->
+                                <div class="absolute left-[19px] top-2 bottom-2 w-0.5 bg-gray-100 -z-10"></div>
+                                <!-- Cards injected by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ADMIN VIEW (Hidden by default) -->
+            <div id="admin-view" class="hidden-section">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                        <p class="text-xs text-gray-500 uppercase">Avg Rating</p>
+                        <p class="text-2xl font-bold text-gray-800">4.2 <span class="text-sm text-green-500 font-normal"><i class="fa-solid fa-arrow-up"></i></span></p>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                        <p class="text-xs text-gray-500 uppercase">Pending Complaints</p>
+                        <p class="text-2xl font-bold text-red-600">3</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                        <p class="text-xs text-gray-500 uppercase">Total Feedbacks</p>
+                        <p class="text-2xl font-bold text-gray-800">128</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                        <p class="text-xs text-gray-500 uppercase">Food Waste</p>
+                        <p class="text-2xl font-bold text-gray-800">12% <span class="text-sm text-red-400 font-normal"><i class="fa-solid fa-arrow-down"></i></span></p>
+                    </div>
+                </div>
+
+                <!-- ADMIN BUY & DINE MANAGEMENT (NEW) -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold text-gray-800 flex items-center">
+                            <i class="fa-solid fa-tags text-pink-600 mr-2"></i> Manage Extras & Prices
+                        </h3>
+                        <span class="text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded">Live Updates</span>
+                    </div>
+
+                    <div id="admin-buy-dine-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Admin Controls Injected JS -->
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <!-- Complaint Management (Enhanced) -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
+                            <i class="fa-solid fa-user-shield text-blue-600 mr-2"></i> Complaint Management
+                        </h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left text-gray-500">
+                                <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                                    <tr>
+                                        <th scope="col" class="px-4 py-3">ID</th>
+                                        <th scope="col" class="px-4 py-3">Issue</th>
+                                        <th scope="col" class="px-4 py-3">Status</th>
+                                        <th scope="col" class="px-4 py-3">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-complaint-table">
+                                    <!-- Admin rows injected by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Feedback Reviews -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 h-[400px] flex flex-col">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
+                            <i class="fa-regular fa-comments text-green-600 mr-2"></i> Student Feedback
+                        </h3>
+                        <div id="admin-feedback-list" class="overflow-y-auto flex-grow space-y-4 pr-2 custom-scrollbar">
+                            <!-- Feedbacks injected JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Menu Management Section -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fa-solid fa-utensils text-orange-600 mr-2"></i> Weekly Menu Management
+                    </h3>
+                    <div id="admin-menu-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        <!-- Admin Menu Cards -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Section (Global) -->
+            <footer class="mt-12 bg-gray-800 text-white rounded-3xl p-8 shadow-lg relative overflow-hidden">
+                <!-- Decorative Elements -->
+                <div class="absolute top-0 right-0 w-40 h-40 bg-orange-500 opacity-5 rounded-full blur-3xl -mr-10 -mt-10"></div>
+                <div class="absolute bottom-0 left-0 w-40 h-40 bg-blue-500 opacity-5 rounded-full blur-3xl -ml-10 -mb-10"></div>
+
+                <div class="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-10">
+                    <!-- Contact Info -->
+                    <div>
+                        <h4 class="text-lg font-bold text-orange-500 mb-5 flex items-center">
+                            <span class="bg-orange-500 w-1 h-6 mr-3 rounded-full"></span> Contact Us
+                        </h4>
+                        <ul class="space-y-4 text-sm text-gray-300">
+                            <li class="flex items-start group">
+                                <div class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center mr-3 group-hover:bg-orange-500 group-hover:text-white transition-colors flex-shrink-0">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                </div>
+                                <span class="mt-1">NITM Boys Hostel,<br>Mess Office, Ground Floor</span>
+                            </li>
+                            <li class="flex items-center group">
+                                <div class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center mr-3 group-hover:bg-orange-500 group-hover:text-white transition-colors flex-shrink-0">
+                                    <i class="fa-solid fa-phone"></i>
+                                </div>
+                                <span>Mess Manager: <a href="tel:+919876543210" class="hover:text-orange-400 transition">+91 98765 43210</a></span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Social Media -->
+                    <div class="text-center md:text-left">
+                        <h4 class="text-lg font-bold text-orange-500 mb-5 flex items-center md:justify-start justify-center">
+                            <span class="bg-orange-500 w-1 h-6 mr-3 rounded-full md:block hidden"></span> Social Connect
+                        </h4>
+                        <div class="flex flex-col space-y-3 items-center md:items-start">
+                            <a href="https://www.instagram.com/nit_meghalaya_boys_mess?igsh=ODYxYzh6YjFzajQ3" target="_blank" class="flex items-center text-gray-300 hover:text-white transition group w-full md:w-auto p-2 rounded-lg hover:bg-gray-700/50">
+                                <span class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center mr-3 group-hover:bg-gradient-to-tr group-hover:from-yellow-400 group-hover:via-red-500 group-hover:to-purple-500 group-hover:text-white transition text-pink-500">
+                                    <i class="fa-brands fa-instagram"></i>
+                                </span>
+                                <span class="font-medium">NITM boys mess</span>
+                            </a>
+                            <a href="#" class="flex items-center text-gray-300 hover:text-white transition group w-full md:w-auto p-2 rounded-lg hover:bg-gray-700/50">
+                                <span class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center mr-3 group-hover:bg-blue-600 group-hover:text-white transition text-blue-500">
+                                    <i class="fa-brands fa-facebook-f"></i>
+                                </span>
+                                <span class="font-medium">mess nitm boy</span>
+                            </a>
+                            <a href="https://youtube.com/@nitmboysmess?si=Of2KXWUCkm3DN5Ha" target="_blank" class="flex items-center text-gray-300 hover:text-white transition group w-full md:w-auto p-2 rounded-lg hover:bg-gray-700/50">
+                                <span class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center mr-3 group-hover:bg-red-600 group-hover:text-white transition text-red-500">
+                                    <i class="fa-brands fa-youtube"></i>
+                                </span>
+                                <span class="font-medium">nitm boys mess</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Community (WhatsApp) -->
+                    <div class="text-center md:text-right flex flex-col justify-between">
+                        <div>
+                            <h4 class="text-lg font-bold text-orange-500 mb-4">Join Our Community</h4>
+                            <p class="text-gray-400 text-sm mb-6">Stay updated with the daily menu, special announcements, and mess timings directly on your phone.</p>
+                        </div>
+                        <a href="https://chat.whatsapp.com/EXnJTKclnNn3oy8PVpZXF1" target="_blank" class="block w-full py-3 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-xl font-bold transition shadow-lg hover:shadow-green-900/30 flex items-center justify-center transform hover:-translate-y-1">
+                            <i class="fa-brands fa-whatsapp text-2xl mr-2"></i>
+                            Join WhatsApp Group
+                        </a>
+                    </div>
+                </div>
+
+                <div class="text-center text-gray-600 text-xs mt-10 pt-6 border-t border-gray-700/50 flex flex-col md:flex-row justify-between items-center">
+                    <p>&copy; 2025 Food-back Hub. All rights reserved.</p>
+                    <p class="mt-2 md:mt-0">Designed for NITM Students</p>
+                </div>
+            </footer>
+
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // --- HELPER FUNCTIONS ---
+        // Moved to top scope to be accessible by both renderMenu and renderFullWeek
+
+        // Helper to generate image URL based on food name
+        const getFoodImage = (name) => {
+            const lowerName = name.toLowerCase();
+            let query = name.replace('(Special)', '').trim() + ' food';
+            // (Image matching logic remains same as previous version for best results)
+            if (lowerName.includes('tea')) query = 'indian masala chai cup';
+            if (lowerName.includes('coffee')) query = 'indian filter coffee foam';
+            if (lowerName.includes('rice')) query = 'cooked basmati rice bowl';
+            if (lowerName.includes('roti') || lowerName.includes('chapati')) query = 'indian roti basket';
+            if (lowerName.includes('dal')) query = 'dal tadka yellow';
+            if (lowerName.includes('chicken')) query = 'indian chicken curry dish';
+            if (lowerName.includes('egg')) query = 'indian egg curry bowl';
+            if (lowerName.includes('paneer')) query = 'paneer butter masala dish';
+            if (lowerName.includes('dosa')) query = 'masala dosa chutney';
+            if (lowerName.includes('idli')) query = 'idli sambar breakfast';
+            if (lowerName.includes('salad')) query = 'fresh vegetable salad bowl';
+
+            return `https://tse2.mm.bing.net/th?q=${encodeURIComponent(query)}&w=120&h=120&c=7&rs=1&p=0`;
+        };
+
+        const getFallbackIcon = (name) => {
+            const lowerName = name.toLowerCase();
+            if (lowerName.includes('chicken') || lowerName.includes('mutton') || lowerName.includes('fish')) return 'https://cdn-icons-png.flaticon.com/512/1046/1046784.png';
+            if (lowerName.includes('egg')) return 'https://cdn-icons-png.flaticon.com/512/837/837560.png';
+            if (lowerName.includes('tea') || lowerName.includes('coffee') || lowerName.includes('milk')) return 'https://cdn-icons-png.flaticon.com/512/924/924514.png';
+            if (lowerName.includes('rice')) return 'https://cdn-icons-png.flaticon.com/512/1533/1533624.png';
+            if (lowerName.includes('dosa') || lowerName.includes('idli')) return 'https://cdn-icons-png.flaticon.com/512/5825/5825580.png';
+            return 'https://cdn-icons-png.flaticon.com/512/706/706164.png';
+        }
+
+        // --- QR SCANNER LOGIC ---
+        let html5QrcodeScanner = null;
+        let attendanceCount = 342; // Mock start count
+        const TOTAL_STUDENTS = 500; // Total strength for calculation
+        let dailyPoints = 0; // Mock daily user points (0-3)
+
+        function startScanner() {
+            // Reset views
+            document.getElementById('qr-scanner-view').classList.remove('hidden');
+            document.getElementById('qr-success-view').classList.add('hidden');
+
+            toggleModal('qrModal');
+
+            // Initialize scanner only if opening
+            setTimeout(() => {
+                if (!html5QrcodeScanner) {
+                    // Create instance
+                    html5QrcodeScanner = new Html5Qrcode("reader");
+                }
+
+                const config = {
+                    fps: 10,
+                    qrbox: {
+                        width: 200,
+                        height: 200
+                    }
+                };
+
+                // Start scanning
+                html5QrcodeScanner.start({
+                        facingMode: "environment"
+                    },
+                    config,
+                    onScanSuccess,
+                    (errorMessage) => {
+                        // parse error, ignore
+                    }
+                ).catch(err => {
+                    console.log("Error starting scanner", err);
+                    document.getElementById('reader').innerHTML = `<div class="flex flex-col items-center justify-center h-full text-white"><p class="text-red-400 mb-2"><i class="fa-solid fa-triangle-exclamation"></i> Camera Error</p><p class="text-xs text-gray-400">Please allow camera permissions or use Simulation.</p></div>`;
+                });
+            }, 300); // Small delay for modal animation
+        }
+
+        function stopScanner() {
+            if (html5QrcodeScanner) {
+                html5QrcodeScanner.stop().then(() => {
+                    html5QrcodeScanner.clear();
+                }).catch(err => {
+                    console.log("Failed to stop scanner", err);
+                });
+            }
+        }
+
+        function onScanSuccess(decodedText, decodedResult) {
+            handleScanSuccess(decodedText);
+        }
+
+        function handleScanSuccess(code) {
+            // 1. Stop scanning logic
+            stopScanner();
+
+            // 2. Switch to Success View inside Modal
+            document.getElementById('qr-scanner-view').classList.add('hidden');
+            document.getElementById('qr-success-view').classList.remove('hidden');
+
+            // 3. Update Global Attendance Count
+            attendanceCount++;
+            const counterEl = document.getElementById('attendance-count');
+            counterEl.innerText = attendanceCount;
+
+            // Update Remaining Count (if visible in background)
+            const remaining = TOTAL_STUDENTS - attendanceCount;
+            const remEl = document.getElementById('remaining-count');
+            if (remEl) remEl.innerText = remaining > 0 ? remaining : 0;
+
+            // 4. Update Daily Points (User specific)
+            if (dailyPoints < 3) {
+                dailyPoints++;
+                const pointEl = document.getElementById(`point-${dailyPoints}`);
+                if (pointEl) {
+                    pointEl.classList.remove('bg-gray-200', 'border-gray-300');
+                    pointEl.classList.add('bg-green-500', 'border-green-600', 'shadow-md', 'scale-110');
+                }
+            }
+
+            // 5. Close Modal automatically after 3 seconds
+            setTimeout(() => {
+                toggleModal('qrModal');
+            }, 3000);
+        }
+
+        // --- MANUAL AUTH DATABASE (JSON) ---
+        // UPDATED: Passwords now match the on-screen "Demo" hints exactly.
+        const DB_USERS = [
+            // Students
+            {
+                id: "B25CS027",
+                pass: "Ram11",
+                name: "Ramavath Rakesh",
+                role: "student",
+                messType: "Non-Veg"
+            },
+            {
+                id: "B25CS029",
+                pass: "Shiban11",
+                name: "MD.Shiban",
+                role: "student",
+                messType: "Veg"
+            },
+            {
+                id: "B25CS033",
+                pass: "Lakitha11",
+                name: "Tankala Lakitha",
+                role: "student",
+                messType: "Non-Veg"
+            },
+
+            // Admins
+            {
+                id: "admin@college.edu",
+                pass: "admin123",
+                name: "Mess Manager",
+                role: "admin"
+            }, // Matched placeholder
+            {
+                id: "admin",
+                pass: "admin123",
+                name: "Super Admin",
+                role: "admin"
+            } // Matched simple demo
+        ];
+
+        // --- DATA ---
+        let menuData = {
+            "Monday": {
+                breakfast: ["Aloo Paratha", "Curd", "Tea/Coffee", "Sprouts"],
+                lunch: ["Rajma Masala", "Jeera Rice", "Roti", "Salad", "Seasonal Veg"],
+                dinner: ["Egg Curry", "Rice", "Roti", "Gulab Jamun (Special)"]
+            },
+            "Tuesday": {
+                breakfast: ["Poha", "Jalebi", "Milk", "Banana"],
+                lunch: ["Kadhi Pakoda", "Rice", "Mix Veg", "Roti"],
+                dinner: ["Chicken Biryani", "Veg Biryani", "Raita", "Salad (Special)"]
+            },
+            "Wednesday": {
+                breakfast: ["Idli Sambar", "Coconut Chutney", "Coffee"],
+                lunch: ["Dal Makhani", "Naan", "Paneer Sabzi (Special)", "Rice"],
+                dinner: ["Soyabean Curry", "Roti", "Rice", "Kheer (Special)"]
+            },
+            "Thursday": {
+                breakfast: ["Sandwich", "Boiled Egg", "Tea"],
+                lunch: ["Chole Bhature", "Rice", "Salad", "Pickle"],
+                dinner: ["Fish Curry", "Paneer Bhurji", "Roti", "Ice Cream (Special)"]
+            },
+            "Friday": {
+                breakfast: ["Uttapam", "Sambar", "Chutney", "Milk"],
+                lunch: ["Dal Tadka", "Jeera Rice", "Bhindi Fry", "Roti"],
+                dinner: ["Fried Rice", "Manchurian", "Noodles", "Hot Soup (Special)"]
+            },
+            "Saturday": {
+                breakfast: ["Puri Bhaji", "Tea", "Fruit Salad"],
+                lunch: ["Khichdi", "Begun Bhaja", "Papad", "Curd"],
+                dinner: ["Mutton Curry", "Malai Kofta", "Naan", "Fruit Custard (Special)"]
+            },
+            "Sunday": {
+                breakfast: ["Masala Dosa", "Sambar", "Coffee"],
+                lunch: ["Veg Pulao", "Chicken Curry", "Raita", "Salad"],
+                dinner: ["Light Meal", "Jeera Rice", "Dal Fry", "Omelette (Special)"]
+            }
+        };
+
+        let complaints = [{
+                id: "#1023",
+                category: "Hygiene",
+                desc: "Found a hair in the rice bowl.",
+                status: "Pending",
+                response: ""
+            },
+            {
+                id: "#1022",
+                category: "Food Quality",
+                desc: "The rotis were uncooked.",
+                status: "Resolved",
+                response: "We have warned the cooking staff."
+            }
+        ];
+
+        let feedbacks = [{
+                id: 1,
+                rating: 5,
+                meal: "Lunch",
+                text: "The paneer today was amazing!",
+                date: "Today"
+            },
+            {
+                id: 2,
+                rating: 4,
+                meal: "Breakfast",
+                text: "Good coffee, but toast was cold.",
+                date: "Yesterday"
+            }
+        ];
+
+        // --- NEW: BUY & DINE DATA ---
+        let buyAndDineData = [{
+                id: 1,
+                name: "Chicken Curry (1 Pc)",
+                price: 20,
+                available: true,
+                image: "https://tse4.mm.bing.net/th?q=Indian%20Chicken%20Curry%20Piece&w=200&h=200&c=7",
+                desc: "Spicy gravy add-on",
+                tag: "Best Seller"
+            },
+            {
+                id: 2,
+                name: "Chicken Curry (2 Pcs)",
+                price: 40,
+                available: true,
+                image: "https://tse3.mm.bing.net/th?q=Chicken%20Leg%20Piece%20Fry&w=200&h=200&c=7",
+                desc: "Extra portion pack",
+                tag: "Double Delight"
+            },
+            {
+                id: 3,
+                name: "Egg Omelette",
+                price: 15,
+                available: true,
+                image: "https://tse1.mm.bing.net/th?q=Indian%20Masala%20Omelette&w=200&h=200&c=7",
+                desc: "Fresh & hot, single egg",
+                tag: null
+            }
+        ];
+
+        // --- INITIALIZATION ---
+        window.onload = function() {
+            checkSession(); // Check if already logged in
+
+            // Set current day in menu
+            const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+            const today = days[new Date().getDay()];
+            document.getElementById('day-selector').value = today;
+
+            renderMenu();
+            renderStudentTickets();
+            renderAdminTable();
+            renderAdminFeedbacks();
+            renderAdminMenu();
+
+            // Render New Buy & Dine Sections
+            renderStudentBuyAndDine();
+            renderAdminBuyAndDine();
+
+            // Start Clock
+            setInterval(updateMessTimer, 1000);
+            updateMessTimer(); // Initial call
+        };
+
+        // --- TIMER LOGIC ---
+        function updateMessTimer() {
+            const now = new Date();
+            const currentHour = now.getHours();
+            const currentMin = now.getMinutes();
+            const currentSec = now.getSeconds();
+            const currentTimeVal = currentHour * 60 + currentMin; // Minutes from midnight
+
+            // Meal Windows (in minutes from midnight)
+            // Breakfast: 7:30 (450) - 9:30 (570)
+            // Lunch: 12:30 (750) - 14:30 (870)
+            // Dinner: 19:30 (1170) - 21:30 (1290)
+
+            const schedule = [{
+                    name: "Breakfast",
+                    start: 450,
+                    end: 570,
+                    display: "07:30 AM - 09:30 AM",
+                    icon: "fa-mug-hot"
+                },
+                {
+                    name: "Lunch",
+                    start: 750,
+                    end: 870,
+                    display: "12:30 PM - 02:30 PM",
+                    icon: "fa-bowl-rice"
+                },
+                {
+                    name: "Dinner",
+                    start: 1170,
+                    end: 1290,
+                    display: "07:30 PM - 09:30 PM",
+                    icon: "fa-moon"
+                }
+            ];
+
+            let activeMeal = null;
+            let nextMeal = null;
+            let timeDiff = 0;
+            let isSessionActive = false;
+            let progressPercent = 0;
+
+            // Find status
+            for (let meal of schedule) {
+                if (currentTimeVal >= meal.start && currentTimeVal < meal.end) {
+                    activeMeal = meal;
+                    isSessionActive = true;
+
+                    const totalDuration = (meal.end - meal.start) * 60; // Total seconds in session
+                    const elapsed = ((currentTimeVal - meal.start) * 60) + currentSec;
+                    timeDiff = totalDuration - elapsed; // Remaining seconds
+                    progressPercent = (elapsed / totalDuration) * 100;
+                    // Inverse bar for countdown feel
+                    progressPercent = 100 - progressPercent;
+
+                    break;
+                }
+                if (currentTimeVal < meal.start && !nextMeal) {
+                    nextMeal = meal;
+                    // No break, might be earlier than all
+                }
+            }
+
+            // Handle late night (after dinner, before next breakfast)
+            if (!activeMeal && !nextMeal) {
+                nextMeal = schedule[0]; // Next day breakfast
+                // Add 24 hours to calc diff
+                const startTomorrow = nextMeal.start + (24 * 60);
+                timeDiff = (startTomorrow * 60) - (currentTimeVal * 60 + currentSec);
+                progressPercent = 0;
+            } else if (!activeMeal && nextMeal) {
+                // Counting down to start
+                timeDiff = (nextMeal.start * 60) - (currentTimeVal * 60 + currentSec);
+                progressPercent = 0;
+            }
+
+            // Update UI Elements
+            const timerEl = document.getElementById('timer-countdown');
+            const mealNameEl = document.getElementById('timer-meal-name');
+            const statusEl = document.getElementById('timer-status');
+            const iconEl = document.getElementById('timer-icon');
+
+            const mainStatusEl = document.getElementById('status-text');
+            const rangeEl = document.getElementById('status-time-range');
+            const progressBar = document.getElementById('timer-progress');
+            const attendanceDot = document.getElementById('attendance-live-indicator');
+
+            // Format Time
+            let h = Math.floor(timeDiff / 3600);
+            let m = Math.floor((timeDiff % 3600) / 60);
+            let s = Math.floor(timeDiff % 60);
+
+            h = h < 10 ? "0" + h : h;
+            m = m < 10 ? "0" + m : m;
+            s = s < 10 ? "0" + s : s;
+
+            if (timerEl) timerEl.innerText = `${h}:${m}:${s}`;
+            if (progressBar) progressBar.style.width = `${progressPercent}%`;
+
+            if (isSessionActive) {
+                if (attendanceDot) attendanceDot.classList.remove('hidden');
+
+                mealNameEl.innerText = activeMeal.name.toUpperCase();
+                mealNameEl.className = "text-3xl sm:text-5xl font-black tracking-tight text-white leading-none";
+
+                statusEl.innerText = "Serving Now";
+                statusEl.className = "text-[10px] sm:text-xs font-bold text-green-400 uppercase tracking-wider block mb-0.5 animate-pulse";
+
+                if (iconEl) iconEl.className = `fa-solid ${activeMeal.icon} text-2xl text-green-400`;
+                if (progressBar) progressBar.className = "h-full bg-gradient-to-r from-green-400 to-emerald-500 transition-all duration-1000";
+
+                if (mainStatusEl) {
+                    mainStatusEl.innerText = activeMeal.name + " Time";
+                    mainStatusEl.className = "text-green-600";
+                    rangeEl.innerText = activeMeal.display;
+                }
+            } else {
+                if (attendanceDot) attendanceDot.classList.add('hidden');
+
+                mealNameEl.innerText = "CLOSED";
+                mealNameEl.className = "text-3xl sm:text-5xl font-black tracking-tight text-gray-400 leading-none";
+
+                statusEl.innerText = `Opens for ${nextMeal.name} in`;
+                statusEl.className = "text-[10px] sm:text-xs font-bold text-orange-400 uppercase tracking-wider block mb-0.5";
+
+                if (iconEl) iconEl.className = "fa-solid fa-shop-lock text-2xl text-gray-500";
+                if (progressBar) progressBar.className = "h-full bg-gray-600 w-full"; // Empty/Grey bar when closed
+
+                if (mainStatusEl) {
+                    mainStatusEl.innerText = "Closed";
+                    mainStatusEl.className = "text-red-500";
+                    rangeEl.innerText = `Opens at ${nextMeal.display.split(' - ')[0]}`;
+                }
+            }
+        }
+
+        // --- AUTH LOGIC (MOCK) ---
+
+        function checkSession() {
+            const storedUser = localStorage.getItem('currentUser');
+            if (storedUser) {
+                const user = JSON.parse(storedUser);
+                loginSuccess(user);
+            }
+        }
+
+        function handleLogin(e, type) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const originalText = btn.innerText;
+            const errorBox = document.getElementById('login-error');
+
+            let id, pass;
+            if (type === 'student') {
+                id = document.getElementById('student-id').value;
+                pass = document.getElementById('student-pass').value;
+            } else {
+                id = document.getElementById('admin-id').value;
+                pass = document.getElementById('admin-pass').value;
+            }
+
+            btn.innerText = 'Verifying...';
+            errorBox.classList.add('hidden');
+
+            setTimeout(() => {
+                // Try to find in localStorage DB first (for persisted edits), else use default
+                const localDB = JSON.parse(localStorage.getItem('db_users')) || DB_USERS;
+                const user = localDB.find(u => u.id === id && u.pass === pass && u.role === type);
+
+                if (user) {
+                    localStorage.setItem('currentUser', JSON.stringify(user));
+                    loginSuccess(user);
+                    e.target.reset();
+                } else {
+                    document.getElementById('login-error-msg').innerText = "Invalid ID or Password. Try the demo credentials.";
+                    errorBox.classList.remove('hidden');
+                    btn.innerText = originalText;
+                }
+            }, 800);
+        }
+
+        function loginSuccess(user) {
+            document.getElementById('login-screen').classList.add('hidden-section');
+            document.getElementById('app-interface').classList.remove('hidden-section');
+            document.getElementById('app-interface').classList.add('flex');
+
+            updateProfileUI(user);
+
+            setAppView(user.role);
+
+            if (user.role === 'student') {
+                setTimeout(() => {
+                    document.getElementById('notificationModal').classList.remove('hidden');
+                }, 1000);
+            }
+        }
+
+        function updateProfileUI(user) {
+            document.getElementById('user-name').innerText = user.name;
+            document.getElementById('user-role').innerText = user.role === 'student' ? 'Student' : 'Admin';
+
+            // Modal Updates
+            document.getElementById('profile-name').innerText = user.name;
+            document.getElementById('profile-role').innerText = user.role;
+            document.getElementById('profile-id').innerText = user.id;
+            document.getElementById('profile-mess-type').innerText = user.messType || 'Not Set';
+
+            // Image handling
+            const navImg = document.getElementById('nav-profile-img');
+            const navIcon = document.getElementById('nav-profile-icon');
+            const modalImg = document.getElementById('profile-img-display');
+            const modalIcon = document.getElementById('profile-icon-display');
+            const editPreview = document.getElementById('edit-img-preview');
+            const editIcon = document.getElementById('edit-icon-preview');
+            const mobileImg = document.getElementById('mobile-profile-img');
+            const mobileIcon = document.getElementById('mobile-profile-icon');
+
+            if (user.avatar) {
+                // Nav Icon
+                navImg.src = user.avatar;
+                navImg.classList.remove('hidden');
+                navIcon.classList.add('hidden');
+                // Mobile Nav Icon
+                mobileImg.src = user.avatar;
+                mobileImg.classList.remove('hidden');
+                mobileIcon.classList.add('hidden');
+                // Modal Icon
+                modalImg.src = user.avatar;
+                modalImg.classList.remove('hidden');
+                modalIcon.classList.add('hidden');
+                // Edit Preview
+                editPreview.src = user.avatar;
+                editPreview.classList.remove('hidden');
+                editIcon.classList.add('hidden');
+            } else {
+                navImg.classList.add('hidden');
+                navIcon.classList.remove('hidden');
+                mobileImg.classList.add('hidden');
+                mobileIcon.classList.remove('hidden');
+                modalImg.classList.add('hidden');
+                modalIcon.classList.remove('hidden');
+                editPreview.classList.add('hidden');
+                editIcon.classList.remove('hidden');
+            }
+        }
+
+        function handleLogout() {
+            // Close profile modal first
+            toggleModal('profileModal');
+            // Open confirmation modal
+            setTimeout(() => {
+                toggleModal('logoutModal');
+            }, 200); // Small delay for smooth transition
+        }
+
+        function confirmLogout() {
+            localStorage.removeItem('currentUser');
+
+            // Soft reset logic (safer than location.reload inside iframes)
+            toggleModal('logoutModal');
+            document.getElementById('app-interface').classList.add('hidden-section');
+            document.getElementById('app-interface').classList.remove('flex');
+            document.getElementById('login-screen').classList.remove('hidden-section');
+
+            // Reset forms
+            document.getElementById('login-form-student').reset();
+            document.getElementById('login-form-admin').reset();
+            document.getElementById('login-error').classList.add('hidden');
+
+            // Reset view state
+            toggleLoginTab('student');
+        }
+
+        // --- PROFILE EDIT LOGIC ---
+
+        function toggleEditMode() {
+            const viewMode = document.getElementById('profile-view-mode');
+            const editMode = document.getElementById('profile-edit-mode');
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+
+            if (editMode.classList.contains('hidden')) {
+                // Switch to Edit
+                viewMode.classList.add('hidden');
+                editMode.classList.remove('hidden');
+                editMode.classList.add('flex');
+
+                // Populate fields
+                document.getElementById('edit-name').value = currentUser.name;
+                document.getElementById('edit-mess-type').value = currentUser.messType || 'Non-Veg';
+            } else {
+                // Switch to View
+                editMode.classList.add('hidden');
+                editMode.classList.remove('flex');
+                viewMode.classList.remove('hidden');
+            }
+        }
+
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('edit-img-preview').src = e.target.result;
+                    document.getElementById('edit-img-preview').classList.remove('hidden');
+                    document.getElementById('edit-icon-preview').classList.add('hidden');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function saveProfileChanges() {
+            let currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            const newName = document.getElementById('edit-name').value;
+            const newMessType = document.getElementById('edit-mess-type').value;
+            const fileInput = document.getElementById('upload-photo');
+
+            currentUser.name = newName;
+            currentUser.messType = newMessType;
+
+            // Handle Image Save (if changed)
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentUser.avatar = e.target.result;
+                    finalizeSave(currentUser);
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                finalizeSave(currentUser);
+            }
+        }
+
+        function finalizeSave(updatedUser) {
+            // 1. Update Session
+            localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+
+            // 2. Update "Database" (LocalStorage DB)
+            let localDB = JSON.parse(localStorage.getItem('db_users')) || DB_USERS;
+            const userIndex = localDB.findIndex(u => u.id === updatedUser.id);
+            if (userIndex !== -1) {
+                localDB[userIndex] = updatedUser;
+                localStorage.setItem('db_users', JSON.stringify(localDB));
+            }
+
+            // 3. Refresh UI
+            updateProfileUI(updatedUser);
+            toggleEditMode(); // Go back to view mode
+            showToast("Profile updated successfully!");
+        }
+
+        function changePassword() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            const oldPass = prompt("Enter current password for authentication:");
+
+            if (oldPass === currentUser.pass) {
+                const newPass = prompt("Enter new password:");
+                if (newPass && newPass.length > 3) {
+                    currentUser.pass = newPass;
+                    finalizeSave(currentUser);
+                    alert("Password changed successfully. Please use new password next time.");
+                } else {
+                    alert("Password too short or empty.");
+                }
+            } else {
+                alert("Incorrect current password!");
+            }
+        }
+
+        // --- VIEW CONTROLLER ---
+        function toggleLoginTab(type) {
+            const studentTab = document.getElementById('tab-student');
+            const adminTab = document.getElementById('tab-admin');
+            const studentForm = document.getElementById('login-form-student');
+            const adminForm = document.getElementById('login-form-admin');
+            const errorBox = document.getElementById('login-error');
+
+            errorBox.classList.add('hidden');
+
+            if (type === 'student') {
+                studentTab.classList.add('bg-white', 'shadow', 'text-orange-600');
+                studentTab.classList.remove('text-gray-500');
+                adminTab.classList.remove('bg-white', 'shadow', 'text-orange-600');
+                adminTab.classList.add('text-gray-500');
+
+                studentForm.classList.remove('hidden-section');
+                adminForm.classList.add('hidden-section');
+            } else {
+                adminTab.classList.add('bg-white', 'shadow', 'text-orange-600');
+                adminTab.classList.remove('text-gray-500');
+                studentTab.classList.remove('bg-white', 'shadow', 'text-orange-600');
+                studentTab.classList.add('text-gray-500');
+
+                adminForm.classList.remove('hidden-section');
+                studentForm.classList.add('hidden-section');
+            }
+        }
+
+        function setAppView(type) {
+            const studentView = document.getElementById('student-view');
+            const adminView = document.getElementById('admin-view');
+            const feedbackNav = document.getElementById('nav-feedback');
+
+            // Attendance Section Elements
+            const scanBtn = document.getElementById('scan-qr-btn');
+            const adminStats = document.getElementById('admin-stats-container');
+            const dotsLabel = document.getElementById('dots-label');
+            const remainingEl = document.getElementById('remaining-count');
+
+            if (type === 'student') {
+                studentView.classList.remove('hidden-section');
+                adminView.classList.add('hidden-section');
+                feedbackNav.style.display = 'block';
+
+                // Student Attendance View
+                scanBtn.classList.remove('hidden');
+                adminStats.classList.add('hidden');
+                dotsLabel.innerText = 'Your Daily Meals';
+            } else {
+                adminView.classList.remove('hidden-section');
+                studentView.classList.add('hidden-section');
+                feedbackNav.style.display = 'none';
+
+                // Admin Attendance View
+                scanBtn.classList.add('hidden');
+                adminStats.classList.remove('hidden');
+                dotsLabel.innerText = 'Meal Sessions';
+
+                // Update Remaining Calculation
+                const remaining = TOTAL_STUDENTS - attendanceCount;
+                remainingEl.innerText = remaining > 0 ? remaining : 0;
+            }
+        }
+
+        // --- APP UI LOGIC ---
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({
+                behavior: 'smooth'
+            });
+        }
+
+        function toggleModal(id) {
+            const modal = document.getElementById(id);
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Added to window to be accessible from onclick attributes
+        window.toggleSpecialMenu = function() {
+            const menu = document.getElementById('special-menu-list');
+            if (menu) {
+                menu.classList.toggle('hidden');
+            }
+        }
+
+        // --- BUY AND DINE LOGIC (UPDATED) ---
+
+        function renderStudentBuyAndDine() {
+            const container = document.getElementById('student-buy-dine-grid');
+            if (!container) return;
+
+            container.innerHTML = buyAndDineData.map(item => {
+                const opacityClass = item.available ? '' : 'opacity-60 grayscale';
+                const btnClass = item.available ?
+                    'bg-gray-900 hover:bg-orange-600 text-white shadow-lg transform active:scale-90' :
+                    'bg-gray-300 text-gray-500 cursor-not-allowed';
+                const btnAction = item.available ? `onclick="handleBuy('${item.name}', ${item.price})"` : '';
+                const tagHtml = item.tag && item.available ? `<div class="absolute top-0 right-0 bg-orange-500 text-white text-[10px] font-bold px-2 py-1 rounded-bl-lg z-10">${item.tag}</div>` : '';
+                const stockLabel = item.available ? '' : `<div class="absolute inset-0 flex items-center justify-center bg-white/50 z-20 font-bold text-red-600 uppercase text-sm border-2 border-red-600 rounded-xl m-2 rotate-[-12deg]">Sold Out</div>`;
+
+                return `
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition-all group relative overflow-hidden ${opacityClass}">
+                    ${tagHtml}
+                    ${stockLabel}
+                    <div class="flex items-center space-x-4">
+                        <div class="w-20 h-20 rounded-xl overflow-hidden flex-shrink-0">
+                            <img src="${item.image}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt="${item.name}">
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-gray-800 text-sm leading-tight mb-1">${item.name}</h3>
+                            <p class="text-xs text-gray-500 mb-3">${item.desc}</p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-lg font-extrabold text-orange-600">₹${item.price}</span>
+                                <button ${btnAction} class="w-8 h-8 rounded-full flex items-center justify-center transition ${btnClass}">
+                                    <i class="fa-solid fa-plus text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderAdminBuyAndDine() {
+            const container = document.getElementById('admin-buy-dine-grid');
+            if (!container) return;
+
+            container.innerHTML = buyAndDineData.map(item => {
+                return `
+                <div class="bg-gray-50 rounded-xl border border-gray-200 p-4 flex items-start space-x-4">
+                    <img src="${item.image}" class="w-16 h-16 rounded-lg object-cover shadow-sm">
+                    <div class="flex-grow">
+                        <h4 class="font-bold text-gray-700 text-sm mb-1">${item.name}</h4>
+                        
+                        <!-- Price Control -->
+                        <div class="flex items-center mb-3">
+                            <span class="text-xs text-gray-500 mr-2">Price: ₹</span>
+                            <input type="number" id="price-input-${item.id}" value="${item.price}" class="w-16 p-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-pink-500 outline-none">
+                            <button onclick="updateItemPrice(${item.id})" class="ml-2 text-green-600 hover:text-green-800" title="Save Price">
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+                        </div>
+
+                        <!-- Availability Toggle -->
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium ${item.available ? 'text-green-600' : 'text-red-500'}">
+                                ${item.available ? 'Available' : 'Sold Out'}
+                            </span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" value="" class="sr-only peer" onchange="toggleItemStock(${item.id})" ${item.available ? 'checked' : ''}>
+                                <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-pink-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-500"></div>
+                            </label>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function updateItemPrice(id) {
+            const input = document.getElementById(`price-input-${id}`);
+            const newPrice = parseInt(input.value);
+
+            if (newPrice > 0) {
+                const item = buyAndDineData.find(i => i.id === id);
+                if (item) {
+                    item.price = newPrice;
+                    renderStudentBuyAndDine(); // Update student view
+                    showToast(`${item.name} price updated to ₹${newPrice}`);
+                }
+            } else {
+                showToast("Invalid Price");
+            }
+        }
+
+        function toggleItemStock(id) {
+            const item = buyAndDineData.find(i => i.id === id);
+            if (item) {
+                item.available = !item.available;
+                renderAdminBuyAndDine(); // Re-render admin to update text label
+                renderStudentBuyAndDine(); // Update student view
+                showToast(`${item.name} is now ${item.available ? 'In Stock' : 'Sold Out'}`);
+            }
+        }
+
+        function handleBuy(item, price) {
+            // Removed native confirm() to prevent blocking errors
+            showToast(`Order placed: ${item} (₹${price}) 🍗`);
+        }
+
+        // --- FULL WEEK LOGIC ---
+        function toggleFullWeekMenu() {
+            const singleContainer = document.getElementById('menu-container');
+            const fullContainer = document.getElementById('full-week-container');
+            const daySelector = document.getElementById('day-selector');
+            const viewBtn = document.getElementById('view-week-btn');
+
+            if (fullContainer.classList.contains('hidden')) {
+                // Switch to Full Week
+                singleContainer.classList.add('hidden');
+                fullContainer.classList.remove('hidden');
+                daySelector.classList.add('hidden'); // Hide dropdown
+                viewBtn.innerHTML = '<i class="fa-solid fa-calendar-day mr-1"></i> <span class="hidden sm:inline">Today</span>';
+                viewBtn.classList.add('bg-gray-800', 'text-white', 'border-gray-800');
+                viewBtn.classList.remove('bg-orange-50', 'text-orange-600', 'border-orange-200');
+                renderFullWeek();
+            } else {
+                // Switch to Single Day
+                fullContainer.classList.add('hidden');
+                singleContainer.classList.remove('hidden');
+                daySelector.classList.remove('hidden');
+                viewBtn.innerHTML = '<i class="fa-solid fa-calendar-week mr-1"></i> <span class="hidden sm:inline">Full Week</span>';
+                viewBtn.classList.remove('bg-gray-800', 'text-white', 'border-gray-800');
+                viewBtn.classList.add('bg-orange-50', 'text-orange-600', 'border-orange-200');
+            }
+        }
+
+        // Helper to check if item is non-veg
+        const isNonVeg = (item) => {
+            const lower = item.toLowerCase();
+            return lower.includes('chicken') || lower.includes('egg') || lower.includes('fish') || lower.includes('mutton') || lower.includes('non-veg') || lower.includes('omelette');
+        };
+
+        function renderFullWeek() {
+            const container = document.getElementById('full-week-container');
+            const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+            // Helper to create colorful badges
+            const renderMealItems = (items) => {
+                const veg = items.filter(i => !isNonVeg(i));
+                const nonVeg = items.filter(i => isNonVeg(i));
+
+                let html = '';
+
+                // Veg Section
+                if (veg.length > 0) {
+                    html += `<div class="mb-2">
+                        <div class="flex flex-wrap gap-1.5">
+                            ${veg.map(item => {
+                                const cleanItem = item.replace('(Special)','').trim();
+                                const isSpecial = item.includes('Special');
+                                const bgClass = isSpecial ? 'bg-yellow-100 text-yellow-800 border-yellow-200 ring-1 ring-yellow-300' : 'bg-green-50 text-green-700 border-green-100';
+                                return `<span class="px-2 py-1 rounded-md text-[10px] font-semibold border ${bgClass} transition-transform hover:scale-105 cursor-default flex items-center">
+                                    <img src="${getFoodImage(cleanItem)}" class="w-4 h-4 rounded-full mr-1.5 object-cover border border-white/50 shadow-sm" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3075/3075977.png'">
+                                    ${cleanItem} ${isSpecial ? '<i class="fa-solid fa-star text-[8px] ml-0.5 text-yellow-500"></i>' : ''}
+                                </span>`;
+                            }).join('')}
+                        </div>
+                    </div>`;
+                }
+
+                // Non-Veg Section
+                if (nonVeg.length > 0) {
+                    html += `<div>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${nonVeg.map(item => {
+                                const cleanItem = item.replace('(Special)','').trim();
+                                const isSpecial = item.includes('Special');
+                                const bgClass = isSpecial ? 'bg-orange-100 text-orange-800 border-orange-200 ring-1 ring-orange-300' : 'bg-red-50 text-red-700 border-red-100';
+                                return `<span class="px-2 py-1 rounded-md text-[10px] font-semibold border ${bgClass} transition-transform hover:scale-105 cursor-default flex items-center">
+                                    <img src="${getFoodImage(cleanItem)}" class="w-4 h-4 rounded-full mr-1.5 object-cover border border-white/50 shadow-sm" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3075/3075977.png'">
+                                    ${cleanItem}
+                                </span>`;
+                            }).join('')}
+                        </div>
+                    </div>`;
+                }
+                return html;
+            };
+
+            container.innerHTML = days.map((day, index) => {
+                const data = menuData[day];
+                // Dynamic header colors based on index
+                const headerColors = [
+                    'from-orange-500 to-pink-500', // Mon
+                    'from-blue-500 to-cyan-500', // Tue
+                    'from-green-500 to-emerald-500', // Wed
+                    'from-purple-500 to-indigo-500', // Thu
+                    'from-red-500 to-rose-500', // Fri
+                    'from-yellow-500 to-orange-500', // Sat
+                    'from-teal-500 to-blue-500' // Sun
+                ];
+                const headerClass = headerColors[index % headerColors.length];
+
+                return `
+                <div class="bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 group">
+                    <!-- Colorful Header -->
+                    <div class="bg-gradient-to-r ${headerClass} px-5 py-3 flex justify-between items-center text-white">
+                        <h3 class="font-bold text-lg tracking-wide">${day}</h3>
+                        <i class="fa-regular fa-calendar-check text-white/80 group-hover:rotate-12 transition-transform"></i>
+                    </div>
+                    
+                    <div class="p-4 space-y-4 bg-gray-50/30">
+                        <!-- Breakfast -->
+                        <div class="relative">
+                            <div class="absolute left-0 top-0 bottom-0 w-1 bg-yellow-400 rounded-full"></div>
+                            <div class="pl-3">
+                                <p class="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest mb-2 flex items-center">
+                                    <i class="fa-solid fa-mug-hot mr-1.5 text-yellow-500"></i> Breakfast
+                                </p>
+                                ${renderMealItems(data.breakfast)}
+                            </div>
+                        </div>
+                        
+                        <hr class="border-gray-100 border-dashed">
+
+                        <!-- Lunch -->
+                        <div class="relative">
+                            <div class="absolute left-0 top-0 bottom-0 w-1 bg-orange-400 rounded-full"></div>
+                            <div class="pl-3">
+                                <p class="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest mb-2 flex items-center">
+                                    <i class="fa-solid fa-bowl-rice mr-1.5 text-orange-500"></i> Lunch
+                                </p>
+                                ${renderMealItems(data.lunch)}
+                            </div>
+                        </div>
+
+                        <hr class="border-gray-100 border-dashed">
+
+                        <!-- Dinner -->
+                        <div class="relative">
+                            <div class="absolute left-0 top-0 bottom-0 w-1 bg-indigo-400 rounded-full"></div>
+                            <div class="pl-3">
+                                <p class="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest mb-2 flex items-center">
+                                    <i class="fa-solid fa-moon mr-1.5 text-indigo-500"></i> Dinner
+                                </p>
+                                ${renderMealItems(data.dinner)}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // --- MENU RENDERER ---
+        function renderMenu() {
+            const day = document.getElementById('day-selector').value;
+            const data = menuData[day];
+            const container = document.getElementById('menu-container');
+
+            // Helper to generate the HTML list for a meal category, split by type
+            const generateSplitList = (items) => {
+                const vegItems = items.filter(i => !isNonVeg(i));
+                const nonVegItems = items.filter(i => isNonVeg(i));
+
+                const renderItemHtml = (item, isNV) => {
+                    const isSpecial = item.includes('Special');
+                    // Enhanced styling for single items
+                    const borderColor = isNV ? 'border-red-100 bg-red-50/30 hover:bg-red-50' : 'border-green-100 bg-green-50/30 hover:bg-green-50';
+                    const textColor = isNV ? 'text-red-800' : 'text-green-800';
+
+                    return `
+                        <li class="flex items-center py-2 px-3 rounded-xl border ${borderColor} transition-all duration-200 group mb-2 shadow-sm hover:shadow-md transform hover:-translate-y-0.5">
+                            <div class="relative flex-shrink-0 mr-3 overflow-hidden w-8 h-8 rounded-full border-2 border-white shadow-md">
+                                <img src="${getFoodImage(item)}" 
+                                     alt="${item}" 
+                                     class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
+                                     onerror="this.src='${getFallbackIcon(item)}'">
+                                ${isSpecial ? '<div class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-yellow-400 border-2 border-white rounded-full animate-ping"></div><div class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-yellow-400 border-2 border-white rounded-full"></div>' : ''}
+                            </div>
+                            <div class="flex-grow">
+                                <span class="text-xs ${textColor} font-bold block">${item.replace('(Special)', '')}</span>
+                                ${isSpecial ? '<span class="text-[8px] bg-yellow-100 text-yellow-700 px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider">Special</span>' : ''}
+                            </div>
+                            <div class="flex gap-2 ml-2">
+                                <button class="text-gray-300 hover:text-green-500 reaction-btn transition-colors" onclick="this.classList.toggle('active-like'); this.classList.remove('text-gray-300'); this.querySelector('i').classList.toggle('fa-solid'); this.querySelector('i').classList.toggle('fa-regular')">
+                                    <i class="fa-regular fa-thumbs-up text-xs"></i>
+                                </button>
+                                <button class="text-gray-300 hover:text-red-500 reaction-btn transition-colors" onclick="this.classList.toggle('active-dislike'); this.classList.remove('text-gray-300'); this.querySelector('i').classList.toggle('fa-solid'); this.querySelector('i').classList.toggle('fa-regular')">
+                                    <i class="fa-regular fa-thumbs-down text-xs"></i>
+                                </button>
+                            </div>
+                        </li>
+                    `;
+                };
+
+                let html = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">';
+
+                // Veg Column
+                if (vegItems.length > 0) {
+                    html += `
+                        <div class="bg-white rounded-2xl p-3 border border-green-100 shadow-sm relative overflow-hidden">
+                            <div class="absolute top-0 right-0 -mt-2 -mr-2 w-12 h-12 bg-green-100 rounded-full blur-xl opacity-50"></div>
+                            <h5 class="text-[10px] font-bold text-green-600 uppercase tracking-wider mb-3 flex items-center border-b border-green-100 pb-2">
+                                <i class="fa-solid fa-leaf mr-1.5"></i> Vegetarian
+                            </h5>
+                            <ul class="space-y-1">${vegItems.map(i => renderItemHtml(i, false)).join('')}</ul>
+                        </div>
+                    `;
+                } else {
+                    html += `<div class="hidden sm:block"></div>`; // Spacer logic
+                }
+
+                // Non-Veg Column
+                if (nonVegItems.length > 0) {
+                    html += `
+                        <div class="bg-white rounded-2xl p-3 border border-red-100 shadow-sm relative overflow-hidden">
+                            <div class="absolute top-0 right-0 -mt-2 -mr-2 w-12 h-12 bg-red-100 rounded-full blur-xl opacity-50"></div>
+                            <h5 class="text-[10px] font-bold text-red-600 uppercase tracking-wider mb-3 flex items-center border-b border-red-100 pb-2">
+                                <i class="fa-solid fa-drumstick-bite mr-1.5"></i> Non-Veg
+                            </h5>
+                            <ul class="space-y-1">${nonVegItems.map(i => renderItemHtml(i, true)).join('')}</ul>
+                        </div>
+                    `;
+                } else if (vegItems.length === 0) {
+                    // If purely empty for some reason
+                    html += `<div></div>`;
+                }
+
+                html += '</div>';
+                return html;
+            };
+
+            // 1. Render Special Banner Logic (Preserving previous attractive design)
+            const dinnerSpecialRaw = data.dinner.find(item => item.toLowerCase().includes('special')) || data.lunch.find(item => item.toLowerCase().includes('special')) || "Chef's Surprise";
+            const displaySpecial = dinnerSpecialRaw.replace(/\(Special\)/i, '').trim(); // Clean text
+
+            const banner = document.getElementById('special-banner-container');
+            banner.innerHTML = `
+                <div onclick="toggleSpecialMenu()" class="cursor-pointer mb-8 relative overflow-hidden rounded-3xl shadow-xl bg-gradient-to-r from-orange-500 to-red-600 text-white p-8 transition-all duration-300 hover:shadow-2xl group">
+                    <!-- Decorative Background & Spread Icons -->
+                    <div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+                        <div class="absolute -top-10 -right-10 w-40 h-40 bg-white opacity-10 rounded-full blur-2xl"></div>
+                        <div class="absolute bottom-0 left-10 w-32 h-32 bg-yellow-300 opacity-20 rounded-full blur-3xl"></div>
+                        
+                        <!-- Spread Icons with Animations -->
+                        <i class="fa-solid fa-drumstick-bite absolute top-4 right-8 text-4xl text-white/30 transform rotate-12 group-hover:rotate-45 group-hover:scale-110 transition-all duration-700"></i>
+                        <i class="fa-solid fa-ice-cream absolute bottom-4 right-20 text-5xl text-white/30 transform -rotate-12 group-hover:-rotate-6 transition-all duration-700"></i>
+                        <i class="fa-solid fa-martini-glass-citrus absolute top-1/2 right-4 text-3xl text-white/30 transform translate-y-4 group-hover:translate-y-0 transition-all duration-700"></i>
+                        <i class="fa-solid fa-bowl-food absolute bottom-8 left-1/3 text-6xl text-white/20 transform rotate-6"></i>
+                    </div>
+
+                    <div class="relative z-10 flex flex-col md:flex-row items-center justify-between">
+                        <!-- Left: Big Star & Text -->
+                        <div class="flex items-center w-full md:w-2/3">
+                            <div class="relative mr-6 flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
+                                 <i class="fa-solid fa-star text-yellow-300 text-7xl drop-shadow-lg animate-pulse"></i>
+                                 <span class="absolute inset-0 flex items-center justify-center text-[10px] font-extrabold text-red-600 uppercase text-center leading-tight pt-1 transform rotate-0">Special<br>Dinner</span>
+                            </div>
+                            <div>
+                                <h2 class="text-3xl md:text-5xl font-extrabold mb-2 leading-tight tracking-tight drop-shadow-sm">${displaySpecial}</h2>
+                                <p class="text-yellow-100 font-medium text-lg italic flex items-center">
+                                    <i class="fa-solid fa-wand-magic-sparkles mr-2 text-yellow-300"></i>
+                                    Craft your plate with delicious food
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- Call to Action Indicator -->
+                        <div class="mt-4 md:mt-0 bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full border border-white/30 text-sm font-semibold group-hover:bg-white group-hover:text-red-500 transition-colors">
+                            View Menu <i class="fa-solid fa-chevron-down ml-1"></i>
+                        </div>
+                    </div>
+
+                    <!-- Hidden List -->
+                    <div id="special-menu-list" class="hidden mt-8 pt-6 border-t border-white/20 animate-slide-in">
+                        <h4 class="font-bold text-yellow-300 mb-4 uppercase tracking-widest text-sm text-center">Chef's Exclusive Selection</h4>
+                        <ul class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <li class="bg-white/10 hover:bg-white/20 transition rounded-xl p-3 flex flex-col items-center justify-center text-center backdrop-blur-sm h-24 border border-white/10">
+                                <img src="https://tse4.mm.bing.net/th?q=Chilly%20Chicken%20Food&w=100&h=100&c=7" class="w-10 h-10 rounded-full mb-2 border border-white/50">
+                                <span class="font-medium">Chilly Chicken</span>
+                            </li>
+                            <li class="bg-white/10 hover:bg-white/20 transition rounded-xl p-3 flex flex-col items-center justify-center text-center backdrop-blur-sm h-24 border border-white/10">
+                                <img src="https://tse4.mm.bing.net/th?q=Butter%20Naan&w=100&h=100&c=7" class="w-10 h-10 rounded-full mb-2 border border-white/50">
+                                <span class="font-medium">Butter Naan</span>
+                            </li>
+                            <li class="bg-white/10 hover:bg-white/20 transition rounded-xl p-3 flex flex-col items-center justify-center text-center backdrop-blur-sm h-24 border border-white/10">
+                                <img src="https://tse4.mm.bing.net/th?q=Ice%20Cream&w=100&h=100&c=7" class="w-10 h-10 rounded-full mb-2 border border-white/50">
+                                <span class="font-medium">Ice Cream</span>
+                            </li>
+                            <li class="bg-white/10 hover:bg-white/20 transition rounded-xl p-3 flex flex-col items-center justify-center text-center backdrop-blur-sm h-24 border border-white/10">
+                                <img src="https://tse4.mm.bing.net/th?q=Pani%20Puri&w=100&h=100&c=7" class="w-10 h-10 rounded-full mb-2 border border-white/50">
+                                <span class="font-medium">Pani Puri</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+
+            container.innerHTML = `
+                <!-- Breakfast -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 card-hover">
+                    <div class="flex items-center mb-2">
+                        <div class="bg-yellow-100 p-2.5 rounded-xl text-yellow-600 mr-3 shadow-sm"><i class="fa-solid fa-mug-hot text-xl"></i></div>
+                        <div>
+                            <h3 class="font-bold text-lg text-gray-800">Breakfast</h3>
+                            <p class="text-xs text-gray-400">7:30 AM - 9:30 AM</p>
+                        </div>
+                    </div>
+                    ${generateSplitList(data.breakfast)}
+                </div>
+
+                <!-- Lunch -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 card-hover relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-20 h-20 bg-orange-50 rounded-bl-full -mr-4 -mt-4 z-0"></div>
+                    <div class="relative z-10">
+                        <div class="flex items-center mb-2">
+                            <div class="bg-orange-100 p-2.5 rounded-xl text-orange-600 mr-3 shadow-sm"><i class="fa-solid fa-bowl-rice text-xl"></i></div>
+                            <div>
+                                <h3 class="font-bold text-lg text-gray-800">Lunch</h3>
+                                <p class="text-xs text-gray-400">12:30 PM - 2:30 PM</p>
+                            </div>
+                        </div>
+                        ${generateSplitList(data.lunch)}
+                    </div>
+                </div>
+
+                <!-- Dinner -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 card-hover">
+                    <div class="flex items-center mb-2">
+                        <div class="bg-indigo-100 p-2.5 rounded-xl text-indigo-600 mr-3 shadow-sm"><i class="fa-solid fa-moon text-xl"></i></div>
+                        <div>
+                            <h3 class="font-bold text-lg text-gray-800">Dinner</h3>
+                            <p class="text-xs text-gray-400">7:30 PM - 9:30 PM</p>
+                        </div>
+                    </div>
+                    ${generateSplitList(data.dinner)}
+                </div>
+            `;
+        }
+
+        // --- ACTION HANDLERS ---
+        function handleFeedback(e) {
+            e.preventDefault();
+
+            // Get form data
+            const form = e.target;
+            const mealType = form.querySelector('input[name="meal"]:checked').value;
+            const rating = form.querySelector('input[name="rating"]:checked')?.value || 0;
+            const text = form.querySelector('textarea').value;
+
+            // Add to Feedbacks List
+            const newFeedback = {
+                id: feedbacks.length + 1,
+                rating: parseInt(rating),
+                meal: mealType.charAt(0).toUpperCase() + mealType.slice(1),
+                text: text,
+                date: "Just now"
+            };
+            feedbacks.unshift(newFeedback);
+
+            // Update Admin View if visible
+            renderAdminFeedbacks();
+
+            showToast("Thank you for your rating!");
+            form.reset();
+        }
+
+        function handleComplaint(e) {
+            e.preventDefault();
+            const desc = document.getElementById('complaintText').value;
+            const category = e.target.querySelector('select').value;
+            const newId = "#" + (1024 + complaints.length);
+
+            const newTicket = {
+                id: newId,
+                category: category,
+                desc: desc,
+                status: "Pending",
+                response: ""
+            };
+            complaints.unshift(newTicket); // Add to top
+
+            // Update UI
+            renderStudentTickets();
+            renderAdminTable();
+            showToast("Complaint registered: " + newId);
+            e.target.reset();
+        }
+
+        function renderStudentTickets() {
+            const container = document.getElementById('student-tickets');
+
+            if (complaints.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 bg-gray-50 rounded-xl border border-dashed border-gray-200">
+                        <i class="fa-regular fa-clipboard text-gray-300 text-3xl mb-2"></i>
+                        <p class="text-sm text-gray-500">No complaints found. Enjoy your meal!</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = complaints.map(t => {
+                const isResolved = t.status === 'Resolved';
+                const borderColor = isResolved ? 'border-green-200' : 'border-orange-200';
+                const iconBg = isResolved ? 'bg-green-500' : 'bg-orange-400';
+                const icon = isResolved ? 'fa-check' : 'fa-hourglass-half';
+
+                return `
+                <div class="relative pl-8 group">
+                    <!-- Timeline Node -->
+                    <div class="absolute left-2 top-4 w-6 h-6 ${iconBg} rounded-full border-4 border-white shadow-sm flex items-center justify-center z-10">
+                        <i class="fa-solid ${icon} text-white text-[10px]"></i>
+                    </div>
+
+                    <!-- Card -->
+                    <div class="bg-white border ${borderColor} rounded-xl p-5 shadow-sm hover:shadow-md transition-all duration-300">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide ${isResolved ? 'bg-green-50 text-green-700' : 'bg-orange-50 text-orange-700'} mb-1">
+                                    ${t.status}
+                                </span>
+                                <h5 class="text-sm font-bold text-gray-800">${t.category} <span class="text-gray-400 font-normal text-xs ml-1">ID: ${t.id}</span></h5>
+                            </div>
+                        </div>
+                        
+                        <p class="text-sm text-gray-600 leading-relaxed mb-4">"${t.desc}"</p>
+
+                        <!-- Response Section -->
+                        ${isResolved ? `
+                        <div class="relative bg-slate-50 rounded-lg p-4 border border-slate-100 mt-3">
+                            <div class="absolute -top-1.5 left-6 w-3 h-3 bg-slate-50 border-t border-l border-slate-100 transform rotate-45"></div>
+                            <div class="flex gap-3">
+                                <div class="flex-shrink-0">
+                                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white shadow-sm">
+                                        <i class="fa-solid fa-user-shield text-xs"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold text-slate-700 mb-1">Admin Response</p>
+                                    <p class="text-xs text-slate-600 leading-snug">${t.response}</p>
+                                </div>
+                            </div>
+                        </div>
+                        ` : `
+                        <div class="flex items-center text-xs text-orange-500 font-medium bg-orange-50 px-3 py-2 rounded-lg border border-orange-100/50">
+                            <span class="relative flex h-2 w-2 mr-2">
+                              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
+                              <span class="relative inline-flex rounded-full h-2 w-2 bg-orange-500"></span>
+                            </span>
+                            Review in progress by Mess Committee...
+                        </div>
+                        `}
+                    </div>
+                </div>
+            `;
+            }).join('');
+        }
+
+        function getStatusColor(status) {
+            if (status === 'Pending') return 'bg-yellow-100 text-yellow-700';
+            if (status === 'Viewed') return 'bg-blue-100 text-blue-700';
+            return 'bg-green-100 text-green-700';
+        }
+
+        // --- ADMIN LOGIC ---
+        function renderAdminFeedbacks() {
+            const container = document.getElementById('admin-feedback-list');
+            container.innerHTML = feedbacks.map(f => {
+                // Generate stars HTML
+                let starsHtml = '';
+                for (let i = 1; i <= 5; i++) {
+                    if (i <= f.rating) starsHtml += '<i class="fa-solid fa-star text-yellow-400 text-[10px]"></i>';
+                    else starsHtml += '<i class="fa-regular fa-star text-gray-300 text-[10px]"></i>';
+                }
+
+                return `
+                <div class="p-3 bg-gray-50 border border-gray-100 rounded-xl hover:bg-white hover:shadow-sm transition-all">
+                    <div class="flex justify-between items-start mb-1">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-bold text-gray-600">${f.meal}</span>
+                            <div class="flex">${starsHtml}</div>
+                        </div>
+                        <span class="text-[10px] text-gray-400">${f.date}</span>
+                    </div>
+                    <p class="text-xs text-gray-600 italic">"${f.text}"</p>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('admin-complaint-table');
+            tbody.innerHTML = complaints.map((t, index) => `
+                <tr class="bg-white border-b hover:bg-gray-50">
+                    <td class="px-4 py-3 font-medium text-gray-900">${t.id}</td>
+                    <td class="px-4 py-3 max-w-xs truncate" title="${t.category}">${t.category}</td>
+                    <td class="px-4 py-3">
+                        <span class="px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(t.status)}">${t.status}</span>
+                    </td>
+                    <td class="px-4 py-3">
+                        ${t.status !== 'Resolved' ? 
+                        `<button onclick="openResolveModal(${index})" class="text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded-lg text-xs font-bold transition">Resolve</button>` : 
+                        `<span class="text-green-600 flex items-center text-xs"><i class="fa-solid fa-check mr-1"></i> Done</span>`}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        let currentComplaintIndex = null;
+
+        function openResolveModal(index) {
+            // Only allow if admin
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (!user || user.role !== 'admin') return;
+
+            currentComplaintIndex = index;
+            const ticket = complaints[index];
+
+            document.getElementById('resolve-id-display').innerText = ticket.id;
+            document.getElementById('resolve-desc-display').innerText = `"${ticket.desc}"`;
+            document.getElementById('resolve-response-input').value = '';
+
+            toggleModal('resolveModal');
+        }
+
+        function submitResolution() {
+            const response = document.getElementById('resolve-response-input').value;
+            if (!response) {
+                alert("Please write a response.");
+                return;
+            }
+
+            // Update data
+            complaints[currentComplaintIndex].status = "Resolved";
+            complaints[currentComplaintIndex].response = response;
+
+            // Refresh Views
+            renderAdminTable();
+            renderStudentTickets(); // Also update student view logic in background
+
+            toggleModal('resolveModal');
+            showToast("Ticket Resolved Successfully! ✅");
+        }
+
+        function renderAdminMenu() {
+            const container = document.getElementById('admin-menu-grid');
+            const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+            // Unique gradients for each day
+            const dayColors = {
+                "Monday": "from-rose-500 to-pink-600",
+                "Tuesday": "from-violet-500 to-purple-600",
+                "Wednesday": "from-cyan-500 to-blue-600",
+                "Thursday": "from-emerald-400 to-teal-600",
+                "Friday": "from-amber-400 to-orange-500",
+                "Saturday": "from-orange-500 to-red-500",
+                "Sunday": "from-slate-600 to-gray-800"
+            };
+
+            container.innerHTML = days.map(day => {
+                const gradient = dayColors[day] || "from-blue-500 to-indigo-600";
+
+                return `
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 h-full flex flex-col">
+                     <!-- Colorful Header -->
+                     <div class="bg-gradient-to-r ${gradient} px-5 py-4 flex justify-between items-center text-white shadow-sm">
+                        <div class="flex items-center">
+                            <div class="bg-white/20 p-1.5 rounded-lg mr-3 backdrop-blur-sm">
+                                <i class="fa-regular fa-calendar text-xs"></i>
+                            </div>
+                            <h4 class="font-bold text-lg tracking-wide text-shadow-sm">${day}</h4>
+                        </div>
+                        <button onclick="openEditMenuModal('${day}')" class="text-white/80 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-full transition backdrop-blur-sm" title="Edit ${day}'s Menu">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Menu Items Content -->
+                    <div class="p-5 space-y-6 flex-grow">
+                        <!-- Breakfast Row -->
+                        <div class="flex group">
+                            <div class="w-10 h-10 rounded-xl bg-yellow-50 text-yellow-600 border border-yellow-100 flex items-center justify-center mr-3 flex-shrink-0 group-hover:bg-yellow-100 transition-colors shadow-sm">
+                                <i class="fa-solid fa-mug-hot text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <span class="text-[10px] font-extrabold text-gray-400 uppercase tracking-wider block mb-1">Breakfast</span>
+                                <p class="text-sm font-medium text-gray-700 leading-snug" title="${menuData[day].breakfast.join(', ')}">
+                                    ${menuData[day].breakfast.join(', ')}
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- Lunch Row -->
+                        <div class="flex group">
+                            <div class="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 border border-orange-100 flex items-center justify-center mr-3 flex-shrink-0 group-hover:bg-orange-100 transition-colors shadow-sm">
+                                <i class="fa-solid fa-bowl-rice text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <span class="text-[10px] font-extrabold text-gray-400 uppercase tracking-wider block mb-1">Lunch</span>
+                                <p class="text-sm font-medium text-gray-700 leading-snug" title="${menuData[day].lunch.join(', ')}">
+                                    ${menuData[day].lunch.join(', ')}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Dinner Row -->
+                        <div class="flex group">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center mr-3 flex-shrink-0 group-hover:bg-indigo-100 transition-colors shadow-sm">
+                                <i class="fa-solid fa-moon text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <span class="text-[10px] font-extrabold text-gray-400 uppercase tracking-wider block mb-1">Dinner</span>
+                                <p class="text-sm font-medium text-gray-700 leading-snug" title="${menuData[day].dinner.join(', ')}">
+                                    ${menuData[day].dinner.join(', ')}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Footer -->
+                    <div class="bg-gray-50/50 px-5 py-3 border-t border-gray-100 text-center">
+                         <p class="text-[10px] text-gray-400 font-medium">3 Meals Configured</p>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        let currentEditDay = '';
+
+        function openEditMenuModal(day) {
+            // Authentication Check
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (!user || user.role !== 'admin') return;
+
+            currentEditDay = day;
+            const data = menuData[day];
+
+            document.getElementById('edit-menu-day').innerText = day;
+            document.getElementById('edit-bf-input').value = data.breakfast.join(', ');
+            document.getElementById('edit-lunch-input').value = data.lunch.join(', ');
+            document.getElementById('edit-dinner-input').value = data.dinner.join(', ');
+
+            toggleModal('editMenuModal');
+        }
+
+        function saveMenuChanges() {
+            const bf = document.getElementById('edit-bf-input').value.split(',').map(s => s.trim()).filter(s => s);
+            const lunch = document.getElementById('edit-lunch-input').value.split(',').map(s => s.trim()).filter(s => s);
+            const dinner = document.getElementById('edit-dinner-input').value.split(',').map(s => s.trim()).filter(s => s);
+
+            // Update Data
+            menuData[currentEditDay] = {
+                breakfast: bf,
+                lunch: lunch,
+                dinner: dinner
+            };
+
+            // Refresh Views
+            renderMenu(); // Student single view
+            renderFullWeek(); // Student full week view
+            renderAdminMenu(); // Admin grid view
+
+            toggleModal('editMenuModal');
+            showToast(`Menu for ${currentEditDay} updated! 🍽️`);
+        }
+    </script>
+</body>
+
+</html>
